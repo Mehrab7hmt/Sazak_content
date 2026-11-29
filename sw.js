@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sazak-studio-v3.0.0';
+const CACHE_VERSION = 'sazak-studio-v5.0.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
