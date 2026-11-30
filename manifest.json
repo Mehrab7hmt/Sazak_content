@@ -1,29 +1,41 @@
 {
+  "id": "./",
   "name": "استودیو محتوای سازک",
   "short_name": "استودیو سازک",
-  "description": "مدیریت مینیمال پایپ‌لاین تولید محتوا، تقویم شمسی، دستیار صوتی فارسی و تحلیل اینستاگرام آکادمی سازک",
+  "description": "مدیریت پایپ‌لاین تولید محتوا، تقویم شمسی، دستیار صوتی فارسی و تحلیل اینستاگرام آکادمی سازک",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
-  "orientation": "any",
+  "orientation": "portrait-primary",
   "dir": "rtl",
   "lang": "fa",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
-  "categories": ["productivity", "business", "utilities"],
+  "background_color": "#080c14",
+  "theme_color": "#080c14",
+  "categories": ["productivity", "business"],
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
