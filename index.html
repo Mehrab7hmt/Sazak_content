@@ -738,7 +738,7 @@
             <button class="btn btn-secondary btn-sm" id="btnImportJson" type="button">بازیابی از فایل بکاپ JSON</button>
             <input type="file" id="inpImportJson" accept=".json,application/json" style="display:none;">
 
-            <div class="settings-subhead" style="margin-top:6px;">وضعیت اپلیکیشن (نسخه ۶.۴.۰)</div>
+            <div class="settings-subhead" style="margin-top:6px;">وضعیت اپلیکیشن (نسخه ۶.۴.۱)</div>
             <div id="pwaStatusHint" style="font-size:11.5px; color:var(--text-3);"></div>
             <button class="btn btn-primary btn-sm" id="btnInstallPwa" type="button" style="display:none;">نصب اپلیکیشن (PWA)</button>
 
@@ -960,80 +960,93 @@
       const t = normText(s);
       return t.includes('ترایال') || t.includes('trial');
     }
-    function findAnalyticsForCalendarRow(calRow) {
-      if (!calRow || !state.analytics || !state.analytics.length) return null;
-      const list = state.analytics;
-      const idMatch = String(calRow.notes || '').match(/\[#(\d+)\]/);
-      if (idMatch) {
-        const byId = list.find(a => String(toEnDigits(a.id)) === idMatch[1]);
-        if (byId) return byId;
-      }
-      const calIsTrial = isTrialText(calRow.status) || isTrialText(calRow.format);
-      const calDate = normDate(calRow.publishDate);
-      const calFmt = normFormat(calRow.format);
-      const calText = (calRow.title || '') + ' ' + (calRow.notes || '');
+    function wholeWordOverlap(aText, bText) {
+      const stop = new Set(['یک','یه','تا','با','به','در','از','برای','روی','که','این','آن','را','ها','های','قسمت']);
+      const tokA = new Set(normText(aText).split(' ').filter(w => w.length >= 2 && !stop.has(w)));
+      const tokB = new Set(normText(bText).split(' ').filter(w => w.length >= 2 && !stop.has(w)));
+      if (!tokA.size || !tokB.size) return 0;
+      let hits = 0;
+      tokA.forEach(w => { if (tokB.has(w)) hits++; });
+      return hits;
+    }
+    function buildCalendarAnalyticsMap() {
+      const map = new Map();
+      const usedAnalytics = new Set();
+      const analyticsList = Array.isArray(state.analytics) ? state.analytics : [];
+      if (!analyticsList.length) return map;
 
-      const pool = list.filter(a => {
-        const aTrial = isTrialText(a.format) || isTrialText(a.notes) || isTrialText(a.topic);
-        return calIsTrial ? aTrial : !aTrial;
+      const order = state.monthOrder && state.monthOrder.length ? state.monthOrder : Object.keys(state.months || {});
+      const calEntries = [];
+      for (let i = 0; i < order.length; i++) {
+        const mName = order[i], m = state.months && state.months[mName];
+        if (!m || !Array.isArray(m.rows)) continue;
+        for (let j = 0; j < m.rows.length; j++) {
+          const r = m.rows[j];
+          if (r.isWeekHeader || !r.title) continue;
+          const isTrial = isTrialText(r.status) || isTrialText(r.format);
+          if (r.status !== 'منتشر شده' && !isTrial) continue;
+          calEntries.push({ key: mName + ':' + r.row, mName, r, isTrial, calDate: normDate(r.publishDate), calFmt: normFormat(r.format) });
+        }
+      }
+
+      // Pass 1: Explicit manual [#ID] links in notes (1-to-1)
+      calEntries.forEach(entry => {
+        const idMatch = String(entry.r.notes || '').match(/\[#(\d+)\]/);
+        if (!idMatch) return;
+        const found = analyticsList.find(a => !usedAnalytics.has(a.row) && String(toEnDigits(a.id)) === idMatch[1]);
+        if (found) { map.set(entry.key, found); usedAnalytics.add(found.row); }
       });
-      if (!pool.length) return null;
 
-      if (calDate) {
-        const sameDate = pool.filter(a => normDate(a.date) === calDate);
-        if (sameDate.length === 1) return sameDate[0];
-        if (sameDate.length > 1) {
-          const sameFmt = calFmt ? sameDate.filter(a => normFormat(a.format) === calFmt) : [];
-          if (sameFmt.length === 1) return sameFmt[0];
-          const subPool = sameFmt.length ? sameFmt : sameDate;
-          const byTxt = fuzzyFindItem(calText, subPool.map(a => ({ _a: a, _txt: (a.topic || '') + ' ' + (a.hook || '') + ' ' + (a.notes || '') })), '_txt');
-          if (byTxt) return byTxt.item._a;
-          return subPool[0];
-        }
-      }
-
-      const enriched = pool.map(a => ({ _a: a, _txt: (a.topic || '') + ' ' + (a.hook || '') + ' ' + (a.notes || '') }));
-      const byTitle = fuzzyFindItem(calRow.title || '', enriched, '_txt');
-      if (byTitle) return byTitle.item._a;
-
-      if (calDate) {
-        const p = calDate.split('/').map(Number);
-        if (p.length === 3) {
-          const near = pool.filter(a => {
-            const ap = normDate(a.date).split('/').map(Number);
-            return ap.length === 3 && ap[0] === p[0] && ap[1] === p[1] && Math.abs(ap[2] - p[2]) <= 1;
+      // Pass 2: Strict same-day + same category (Main vs Trial) + strict 1-to-1 exclusivity
+      calEntries.forEach(entry => {
+        if (map.has(entry.key) || !entry.calDate) return;
+        const cands = analyticsList.filter(a => {
+          if (usedAnalytics.has(a.row)) return false;
+          const aTrial = isTrialText(a.format) || isTrialText(a.notes) || isTrialText(a.topic);
+          if (entry.isTrial !== aTrial) return false;
+          return normDate(a.date) === entry.calDate;
+        });
+        if (!cands.length) return;
+        let chosen = cands[0];
+        if (cands.length > 1) {
+          const sameFmt = entry.calFmt ? cands.filter(a => normFormat(a.format) === entry.calFmt) : [];
+          const sub = sameFmt.length ? sameFmt : cands;
+          const calTxt = (entry.r.title || '') + ' ' + (entry.r.notes || '');
+          let bestScore = -1;
+          sub.forEach(a => {
+            const sc = wholeWordOverlap(calTxt, (a.topic || '') + ' ' + (a.hook || '') + ' ' + (a.notes || ''));
+            if (sc > bestScore) { bestScore = sc; chosen = a; }
           });
-          if (near.length) {
-            const nearSameFmt = calFmt ? near.filter(a => normFormat(a.format) === calFmt) : near;
-            const cand = nearSameFmt.length ? nearSameFmt : near;
-            const nearHit = fuzzyFindItem(calText, cand.map(a => ({ _a: a, _txt: (a.topic || '') + ' ' + (a.hook || '') + ' ' + (a.notes || '') })), '_txt');
-            if (nearHit) return nearHit.item._a;
-            if (cand.length === 1) {
-              const targetD = normDate(cand[0].date);
-              const allCalRows = Object.values(state.months || {}).flatMap(m => (m && m.rows) || []);
-              const exactClaim = allCalRows.some(cr => !cr.isWeekHeader && cr.title && !isTrialText(cr.status) && normDate(cr.publishDate) === targetD);
-              if (!exactClaim) return cand[0];
-            }
-          }
         }
-      }
-      return null;
+        map.set(entry.key, chosen);
+        usedAnalytics.add(chosen.row);
+      });
+
+      return map;
+    }
+
+    function findAnalyticsForCalendarRow(calRow, monthName) {
+      if (!calRow) return null;
+      const mKey = (monthName || activeMonth || '') + ':' + calRow.row;
+      const map = buildCalendarAnalyticsMap();
+      return map.get(mKey) || null;
     }
 
     function getUnloggedPublishedPosts() {
       const result = [], seen = new Set();
+      const map = buildCalendarAnalyticsMap();
       const order = state.monthOrder && state.monthOrder.length ? state.monthOrder : Object.keys(state.months || {});
       for (let i = order.length - 1; i >= 0; i--) {
-        const m = state.months[order[i]];
+        const mName = order[i], m = state.months[mName];
         if (!m || !m.rows) continue;
         for (let j = m.rows.length - 1; j >= 0; j--) {
           const r = m.rows[j];
           if (r.isWeekHeader || !r.title || r.status !== 'منتشر شده') continue;
-          const nt = normText(r.title) + '|' + normDate(r.publishDate);
+          const nt = mName + ':' + r.row;
           if (seen.has(nt)) continue;
           seen.add(nt);
-          if (!findAnalyticsForCalendarRow(r)) {
-            result.push({ title: r.title, date: r.publishDate || '', format: r.format || 'ریلز', month: order[i], row: r.row });
+          if (!map.has(nt)) {
+            result.push({ title: r.title, date: r.publishDate || '', format: r.format || 'ریلز', month: mName, row: r.row });
           }
         }
       }
@@ -1546,6 +1559,7 @@
       }
 
       const weeklyGoal = Number(config.weeklyGoal) || 0;
+      const calStatMap = buildCalendarAnalyticsMap();
       document.getElementById('calendarAccordions').innerHTML = weeks.map((w, wi) => {
         const filled = w.rows.filter(r => r.title).length;
         const pubCount = w.rows.filter(r => r.title && r.status === 'منتشر شده').length;
@@ -1570,7 +1584,7 @@
                 const isTrial = r.status && r.status.includes('ترایال');
                 const stTag = r.status === 'منتشر شده' ? 'tag-success' : (isTrial ? 'tag-primary' : (r.status === 'آماده انتشار' ? 'tag-warning' : 'tag-neutral'));
                 const isPubOrTrial = r.title && (r.status === 'منتشر شده' || isTrial);
-                const matchedStat = isPubOrTrial ? findAnalyticsForCalendarRow(r) : null;
+                const matchedStat = isPubOrTrial ? (calStatMap.get(activeMonth + ':' + r.row) || null) : null;
                 return `
                   <div class="agenda-row ${isToday ? 'is-today' : ''}">
                     <div class="agenda-date">
@@ -2299,7 +2313,7 @@
           const m = state.months[actBtn.dataset.month];
           const r = m && m.rows.find(x => !x.isWeekHeader && Number(x.row) === row);
           if (r) {
-            const matched = findAnalyticsForCalendarRow(r);
+            const matched = findAnalyticsForCalendarRow(r, actBtn.dataset.month);
             if (matched) openAnalyticsModal(matched, null);
             else openAnalyticsModal(null, { topic: r.title, date: r.publishDate, format: r.format || 'ریلز', notes: isTrialText(r.status) ? 'ترایال' : '' });
           }
