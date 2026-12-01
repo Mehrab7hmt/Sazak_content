@@ -765,6 +765,8 @@
     }, Store.get('sazak_cfg_v4', {}));
     let syncQueue = Store.get('sazak_queue_v4', []);
     let stopScaleChecked = Store.get('sazak_stopscale_v4', {});
+    let lastSyncOk = Boolean(state && state.syncedAt);
+    let lastSyncError = '';
 
     let activeTab = 'pipeline';
     let activeStage = 'all';
@@ -958,6 +960,8 @@
       if (!config.apiUrl) { dot.className = 'dot offline'; txt.textContent = 'حالت محلی'; }
       else if (!navigator.onLine) { dot.className = 'dot offline'; txt.textContent = `آفلاین (${toFaDigits(syncQueue.length)})`; }
       else if (syncQueue.length > 0) { dot.className = 'dot syncing'; txt.textContent = `در حال ارسال (${toFaDigits(syncQueue.length)})`; }
+      else if (lastSyncError) { dot.className = 'dot offline'; txt.textContent = 'خطای اتصال'; }
+      else if (!lastSyncOk) { dot.className = 'dot syncing'; txt.textContent = 'در انتظار همگام‌سازی'; }
       else { dot.className = 'dot'; txt.textContent = 'متصل به شیت'; }
       renderSyncQueue();
       renderDbSummary();
@@ -973,30 +977,42 @@
       `;
     }
 
+    async function parseApiJson(res) {
+      const raw = await res.text();
+      const trimmed = (raw || '').trim();
+      if (!trimmed) throw new Error('پاسخ خالی از سرور دریافت شد.');
+      if (trimmed.startsWith('<')) throw new Error('گوگل به جای داده، صفحه وب برگرداند (دسترسی Web App را روی Anyone بررسی کنید).');
+      let json;
+      try { json = JSON.parse(trimmed); }
+      catch (_) { throw new Error('فرمت پاسخ سرور معتبر نیست.'); }
+      if (json && json.offline) throw new Error('ارتباط با سرور گوگل برقرار نشد؛ اتصال اینترنت یا فیلترشکن را چک کنید.');
+      return json;
+    }
+
     async function fetchFromSheet(silent, forceFresh) {
       if (!config.apiUrl) { if (!silent) showToast('لینک Web App را در تنظیمات وارد کنید.', 'warning'); return false; }
       const bar = document.getElementById('syncBar');
       bar.classList.add('active'); document.getElementById('statusDot').className = 'dot syncing';
       try {
         const sep = config.apiUrl.includes('?') ? '&' : '?';
-        const reqUrl = config.apiUrl + sep + 'action=getAll&token=' + encodeURIComponent(config.token || '') + ((!forceFresh && config.lastHash) ? '&hash=' + encodeURIComponent(config.lastHash) : '') + (forceFresh ? '&fresh=1' : '');
+        const reqUrl = config.apiUrl + sep + 'action=getAll&token=' + encodeURIComponent(config.token || '') + ((!forceFresh && config.lastHash) ? '&hash=' + encodeURIComponent(config.lastHash) : '') + (forceFresh ? '&fresh=1' : '') + '&_t=' + Date.now();
         const doFetchOnce = async () => {
           const ctrl = new AbortController();
           const tid = setTimeout(() => ctrl.abort(), 35000);
           try {
-            const r = await fetch(reqUrl, { method: 'GET', signal: ctrl.signal });
+            const r = await fetch(reqUrl, { method: 'GET', redirect: 'follow', cache: 'no-store', signal: ctrl.signal });
             clearTimeout(tid);
-            return r;
+            return await parseApiJson(r);
           } catch (e) {
             clearTimeout(tid);
             throw e;
           }
         };
-        let res;
-        try { res = await doFetchOnce(); }
-        catch (firstErr) { res = await doFetchOnce(); }
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'خطای اسکریپت');
+        let json;
+        try { json = await doFetchOnce(); }
+        catch (firstErr) { json = await doFetchOnce(); }
+        if (!json.ok) throw new Error(json.error || 'پاسخ نامعتبر از اسکریپت');
+        lastSyncOk = true; lastSyncError = '';
         if (json.unchanged) { updateSyncBadge(); if (!silent) showToast('داده‌ها بروز هستند.', 'success'); return true; }
         const incoming = (json.data && typeof json.data === 'object') ? json.data : (Array.isArray(json.pipeline) ? json : null);
         if (!incoming || (!Array.isArray(incoming.pipeline) && !incoming.months)) {
@@ -1018,7 +1034,13 @@
         if (!silent) showToast('با گوگل شیت همگام شد.', 'success');
         return true;
       } catch (err) {
-        updateSyncBadge(); const isAbort = err && (err.name === 'AbortError' || String(err.message || '').includes('aborted')); if (!silent) showToast(isAbort ? 'پاسخ سرور طول کشید؛ اتصال اینترنت یا فیلترشکن را چک کنید و دوباره بزنید.' : ('خطا در اتصال: ' + (err.message || '')), 'danger'); return false;
+        lastSyncOk = false;
+        const isAbort = err && (err.name === 'AbortError' || String(err.message || '').includes('aborted'));
+        const msg = isAbort ? 'پاسخ سرور طول کشید؛ اتصال اینترنت یا فیلترشکن را چک کنید و دوباره بزنید.' : (err.message || 'خطای شبکه');
+        lastSyncError = msg;
+        updateSyncBadge();
+        if (!silent) showToast('خطا در اتصال: ' + msg, 'danger');
+        return false;
       } finally { bar.classList.remove('active'); }
     }
 
@@ -1039,12 +1061,12 @@
       try {
         const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 35000);
         const res = await fetch(config.apiUrl, {
-          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: 'POST', redirect: 'follow', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ token: config.token || '', action: 'batchSync', operations: ops.map(o => ({ action: o.action, payload: o.payload })) }),
           signal: ctrl.signal
         });
         clearTimeout(tid);
-        const json = await res.json();
+        const json = await parseApiJson(res);
         if (!json.ok) throw new Error(json.error || 'خطا');
         syncQueue = syncQueue.slice(ops.length);
         if (json.hash) config.lastHash = json.hash;
@@ -2129,10 +2151,10 @@
         const url = document.getElementById('cfgApiUrl').value.trim(), tok = document.getElementById('cfgToken').value.trim();
         if (!url) { showToast('لینک Web App را وارد کنید.', 'warning'); return; }
         try {
-          const pingUrl = url + (url.includes('?') ? '&' : '?') + 'action=ping&token=' + encodeURIComponent(tok);
-          const j = await (await fetch(pingUrl)).json();
-          showToast(j.ok ? 'اتصال برقرار است.' : ('خطا: ' + (j.error || '')), j.ok ? 'success' : 'danger');
-        } catch (_) { showToast('خطا در اتصال.', 'danger'); }
+          const pingUrl = url + (url.includes('?') ? '&' : '?') + 'action=ping&token=' + encodeURIComponent(tok) + '&_t=' + Date.now();
+          const j = await parseApiJson(await fetch(pingUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' }));
+          showToast(j.ok ? 'اتصال برقرار است.' : ('خطا: ' + (j.error || 'پاسخ نامعتبر')), j.ok ? 'success' : 'danger');
+        } catch (e) { showToast('خطا در اتصال: ' + (e && e.message ? e.message : 'مشکل شبکه'), 'danger'); }
       });
 
       document.getElementById('btnFlushQueue').addEventListener('click', () => flushSyncQueue(false));
@@ -2142,13 +2164,23 @@
         a.download = `sazak-backup-${Date.now()}.json`; a.click(); showToast('بکاپ دانلود شد.', 'success');
       });
       document.getElementById('btnResetDemo').addEventListener('click', () => {
-        state = JSON.parse(JSON.stringify(INITIAL_SNAPSHOT)); syncQueue = []; config.lastHash = ''; persistLocal(); renderAll(); showToast('بازگردانی شد.', 'success');
+        state = JSON.parse(JSON.stringify(INITIAL_SNAPSHOT)); syncQueue = []; config.lastHash = ''; lastSyncOk = false; lastSyncError = '';
+        persistLocal(); renderAll();
+        if (config.apiUrl && navigator.onLine) {
+          showToast('حافظه محلی پاک شد؛ در حال دریافت مجدد از شیت...', 'warning');
+          fetchFromSheet(false, true);
+        } else {
+          showToast('حافظه محلی پاک شد.', 'success');
+        }
       });
       document.getElementById('btnClearCache').addEventListener('click', async () => {
         try {
           if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
-          if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHE' });
-          showToast('کش پاک شد؛ در حال بروزرسانی...', 'success'); setTimeout(() => location.reload(), 450);
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+          showToast('کش و سرویس‌ورکر پاک شد؛ در حال بروزرسانی...', 'success'); setTimeout(() => location.reload(), 450);
         } catch (_) {}
       });
 
@@ -2177,7 +2209,7 @@
     if (config.apiUrl && navigator.onLine) fetchFromSheet(true, false);
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(r => { if (r && r.update) r.update(); }).catch(() => {}); });
     }
   })();
   </script>
