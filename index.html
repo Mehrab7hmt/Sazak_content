@@ -246,6 +246,34 @@
       box-shadow: var(--rim); padding: 16px; display: none; animation: fadeUp .18s var(--spring);
     }
     .settings-card.active { display: block; }
+    .theme-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .theme-swatch {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 10px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: var(--text-2); font-size: 11px; font-weight: 600; transition: border-color .15s, background .15s;
+    }
+    .theme-swatch.active { border-color: var(--primary); color: var(--text); background: var(--primary-bg); }
+    .swatch-preview { width: 38px; height: 22px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.25); display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .swatch-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 2px; }
+    .toggle-row label { font-size: 12.5px; color: var(--text); font-weight: 500; cursor: pointer; }
+    .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-slider { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 99px; cursor: pointer; transition: .18s; }
+    .switch-slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; border-radius: 50%; background: var(--text-3); transition: .18s; }
+    .switch input:checked + .switch-slider { background: var(--primary-bg); border-color: var(--primary); }
+    .switch input:checked + .switch-slider::before { transform: translateX(18px); background: var(--primary); }
+    .settings-subhead { font-size: 11.5px; font-weight: 700; color: var(--text-3); margin: 4px 0 -4px; }
+    .danger-box { background: color-mix(in srgb, var(--danger) 7%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .token-wrap { position: relative; display: flex; align-items: center; }
+    .token-wrap input { padding-left: 38px; width: 100%; }
+    .token-eye { position: absolute; left: 6px; background: transparent; border: none; color: var(--text-3); cursor: pointer; padding: 4px; display: inline-flex; align-items: center; }
+    .stat-chip { font-size: 10.5px; color: var(--success); background: var(--success-bg); padding: 1px 6px; border-radius: 6px; font-weight: 600; }
+    :root[data-density="compact"] .pipe-card { padding: 9px 11px; gap: 7px; }
+    :root[data-density="compact"] .agenda-row { padding: 7px 8px; }
+    :root[data-density="compact"] .mini-row { padding: 6px 8px; }
+    :root[data-fontsize="sm"] body { font-size: 13px; }
+    :root[data-fontsize="lg"] body { font-size: 15.5px; }
     .settings-pill-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
     }
@@ -581,24 +609,81 @@
       <section id="view-settings" class="view">
         <div class="settings-pill-bar" id="settingsPillBar">
           <button class="s-pill active" data-stab="api" type="button">اتصال شیت</button>
+          <button class="s-pill" data-stab="appearance" type="button">ظاهر</button>
           <button class="s-pill" data-stab="defaults" type="button">پیش‌فرض‌ها</button>
-          <button class="s-pill" data-stab="prefs" type="button">ظاهر و اپ</button>
-          <button class="s-pill" data-stab="queue" type="button"><span>صف</span><span class="tag tag-primary" id="queueCountBadge" style="padding:0 5px; font-size:10px;">۰</span></button>
+          <button class="s-pill" data-stab="storage" type="button"><span>صف و حافظه</span><span class="tag tag-primary" id="queueCountBadge" style="padding:0 5px; font-size:10px;">۰</span></button>
         </div>
 
         <div class="settings-card active" id="stab-api">
           <div class="form-stack">
+            <div id="dbStatsSummary" style="font-size:11.5px; color:var(--text-2); background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 11px; line-height:1.7;"></div>
             <div class="field">
               <label for="cfgApiUrl">لینک Web App (انتهای آن /exec)</label>
               <input class="input" id="cfgApiUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec">
             </div>
             <div class="field">
               <label for="cfgToken">توکن امنیتی (SECRET_TOKEN)</label>
-              <input class="input" id="cfgToken" type="text" dir="ltr" value="" placeholder="توکن امنیتی را وارد کنید">
+              <div class="token-wrap">
+                <input class="input" id="cfgToken" type="password" dir="ltr" value="" placeholder="توکن امنیتی را وارد کنید" autocomplete="off">
+                <button class="token-eye" id="btnToggleTokenEye" type="button" aria-label="نمایش یا مخفی کردن توکن"></button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <label for="cfgAutoSync">همگام‌سازی خودکار هنگام باز شدن اپ</label>
+              <label class="switch"><input type="checkbox" id="cfgAutoSync" checked><span class="switch-slider"></span></label>
             </div>
             <div class="form-2col">
               <button class="btn btn-primary" id="btnSaveApi" type="button">ذخیره و همگام‌سازی</button>
               <button class="btn btn-secondary" id="btnTestApi" type="button">تست اتصال</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card" id="stab-appearance">
+          <div class="form-stack">
+            <div class="settings-subhead">تم رنگی برنامه</div>
+            <div class="theme-swatches" id="themeSwatches">
+              <button class="theme-swatch" data-theme-pick="dark" type="button">
+                <span class="swatch-preview" style="background:#080d18;"><span class="swatch-dot" style="background:#38bdf8;"></span><span class="swatch-dot" style="background:#6366f1;"></span></span>
+                <span>سرمه‌ای</span>
+              </button>
+              <button class="theme-swatch" data-theme-pick="obsidian" type="button">
+                <span class="swatch-preview" style="background:#050507;"><span class="swatch-dot" style="background:#38bdf8;"></span><span class="swatch-dot" style="background:#34d399;"></span></span>
+                <span>ابسیدین</span>
+              </button>
+              <button class="theme-swatch" data-theme-pick="light" type="button">
+                <span class="swatch-preview" style="background:#f8fafc;"><span class="swatch-dot" style="background:#0284c7;"></span><span class="swatch-dot" style="background:#4f46e5;"></span></span>
+                <span>روشن</span>
+              </button>
+            </div>
+            <div class="form-2col">
+              <div class="field">
+                <label for="cfgDensity">تراکم کارت‌ها</label>
+                <select class="select" id="cfgDensity">
+                  <option value="normal">عادی</option>
+                  <option value="compact">فشرده</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgFontSize">سایز متن</label>
+                <select class="select" id="cfgFontSize">
+                  <option value="sm">کوچک</option>
+                  <option value="md">عادی</option>
+                  <option value="lg">بزرگ</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cfgStartTab">صفحه شروع اپ</label>
+              <select class="select" id="cfgStartTab">
+                <option value="pipeline">پایپ‌لاین تولید</option>
+                <option value="calendar">تقویم انتشار</option>
+                <option value="analytics">تحلیل محتوا</option>
+              </select>
+            </div>
+            <div class="toggle-row">
+              <label for="cfgHaptics">لرزش لمسی خفیف (Haptic)</label>
+              <label class="switch"><input type="checkbox" id="cfgHaptics" checked><span class="switch-slider"></span></label>
             </div>
           </div>
         </div>
@@ -623,40 +708,47 @@
                 </select>
               </div>
             </div>
-            <div class="field">
-              <label for="cfgDefEditor">مسئول / تدوینگر پیش‌فرض</label>
-              <input class="input" id="cfgDefEditor" type="text" value="تیم تدوین">
-            </div>
-          </div>
-        </div>
-
-        <div class="settings-card" id="stab-prefs">
-          <div class="form-stack">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:13px; font-weight:600;">تم برنامه</span>
-              <select class="select" id="cfgThemeSelect" style="width:160px;">
-                <option value="dark">سرمه‌ای استودیویی</option>
-                <option value="obsidian">مشکی ابسیدین</option>
-                <option value="light">روشن مینیمال</option>
-              </select>
-            </div>
-            <div id="dbStatsSummary" style="font-size:11.5px; color:var(--text-2); background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 11px; line-height:1.7;"></div>
-            <div id="pwaStatusHint" style="font-size:11.5px; color:var(--text-3);"></div>
             <div class="form-2col">
-              <button class="btn btn-primary btn-sm" id="btnInstallPwa" type="button" style="display:none;">نصب اپلیکیشن (PWA)</button>
-              <button class="btn btn-secondary btn-sm" id="btnForceSync" type="button">بازخوانی بدون کش</button>
-              <button class="btn btn-secondary btn-sm" id="btnClearCache" type="button">پاکسازی کش اپ</button>
-              <button class="btn btn-secondary btn-sm" id="btnExportJson" type="button">بکاپ JSON</button>
-              <button class="btn btn-danger btn-sm" id="btnResetDemo" type="button">پاکسازی حافظه محلی</button>
+              <div class="field">
+                <label for="cfgDefEditor">تدوینگر پیش‌فرض</label>
+                <input class="input" id="cfgDefEditor" type="text" value="تیم تدوین">
+              </div>
+              <div class="field">
+                <label for="cfgWeeklyGoal">هدف انتشار هفتگی (پست)</label>
+                <input class="input" id="cfgWeeklyGoal" type="number" min="0" max="14" value="4">
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="settings-card" id="stab-queue">
-          <div id="syncQueueList" style="font-size:12px; color:var(--text-3); margin-bottom:12px;">تمام تغییرات همگام هستند.</div>
-          <div class="form-2col">
-            <button class="btn btn-secondary btn-sm" id="btnFlushQueue" type="button">ارسال فوری صف</button>
-            <button class="btn btn-danger btn-sm" id="btnClearQueue" type="button">پاک کردن صف</button>
+        <div class="settings-card" id="stab-storage">
+          <div class="form-stack">
+            <div class="settings-subhead">صف ارسال آفلاین</div>
+            <div id="syncQueueList" style="font-size:12px; color:var(--text-3);">تمام تغییرات همگام هستند.</div>
+            <div class="form-2col">
+              <button class="btn btn-secondary btn-sm" id="btnFlushQueue" type="button">ارسال فوری صف</button>
+              <button class="btn btn-secondary btn-sm" id="btnClearQueue" type="button">پاک کردن صف</button>
+            </div>
+
+            <div class="settings-subhead" style="margin-top:6px;">بکاپ و همگام‌سازی</div>
+            <div class="form-2col">
+              <button class="btn btn-secondary btn-sm" id="btnForceSync" type="button">بازخوانی بدون کش</button>
+              <button class="btn btn-secondary btn-sm" id="btnExportJson" type="button">دانلود بکاپ JSON</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btnImportJson" type="button">بازیابی از فایل بکاپ JSON</button>
+            <input type="file" id="inpImportJson" accept=".json,application/json" style="display:none;">
+
+            <div class="settings-subhead" style="margin-top:6px;">وضعیت اپلیکیشن (نسخه ۶.۴.۰)</div>
+            <div id="pwaStatusHint" style="font-size:11.5px; color:var(--text-3);"></div>
+            <button class="btn btn-primary btn-sm" id="btnInstallPwa" type="button" style="display:none;">نصب اپلیکیشن (PWA)</button>
+
+            <div class="danger-box" style="margin-top:4px;">
+              <div style="font-size:11.5px; font-weight:700; color:var(--danger);">پاکسازی حافظه و کش</div>
+              <div class="form-2col">
+                <button class="btn btn-secondary btn-sm" id="btnClearCache" type="button">پاکسازی کش اپ</button>
+                <button class="btn btn-danger btn-sm" id="btnResetDemo" type="button">پاکسازی حافظه محلی</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -745,7 +837,8 @@
       copy: '<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
       calSm: '<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
       chevRight: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
-      chevLeft: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>'
+      chevLeft: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>',
+      eye: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
     };
 
     const INITIAL_SNAPSHOT = {"pipeline": [], "months": {}, "monthOrder": [], "analytics": [], "dashboard": {"reviewDate": "", "kpis": {"followers": 0, "totalPosts": 0, "medianViews": 0, "healthScore": "-", "views30d": 0, "followers30d": 0}, "topPosts": [], "weakPosts": [], "stopScale": [], "profileAudit": [], "rankingHighlights": {"highestEngagement": "-", "mostFollowers": "-", "top10AvgEngagement": 0}}, "syncedAt": ""};
@@ -761,7 +854,9 @@
     let state = Store.get('sazak_data_v4', null) || JSON.parse(JSON.stringify(INITIAL_SNAPSHOT));
     let config = Object.assign({
       apiUrl: '', token: '', theme: 'dark', lastHash: '',
-      defFormat: 'ریل', defEditor: 'تیم تدوین', defTransferStatus: 'آماده انتشار'
+      defFormat: 'ریل', defEditor: 'تیم تدوین', defTransferStatus: 'آماده انتشار',
+      weeklyGoal: 4, density: 'normal', fontSize: 'md', startTab: 'pipeline',
+      autoSync: true, haptics: true
     }, Store.get('sazak_cfg_v4', {}));
     let syncQueue = Store.get('sazak_queue_v4', []);
     let stopScaleChecked = Store.get('sazak_stopscale_v4', {});
@@ -800,7 +895,7 @@
       const m = str.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
       return m ? `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}` : str;
     }
-    function vibrateTap(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (_) {} }
+    function vibrateTap(ms) { try { if (config.haptics !== false && navigator.vibrate) navigator.vibrate(ms || 12); } catch (_) {} }
 
     function getTodayJalaliDate() {
       try {
@@ -852,6 +947,79 @@
       return bestScore >= 0.35 ? { item: best, score: bestScore } : null;
     }
 
+    function normFormat(f) {
+      const s = normText(f);
+      if (!s) return '';
+      if (s.includes('ترایال') || s.includes('trial')) return 'trial';
+      if (s.includes('ریل') || s.includes('ویدیو') || s.includes('موشن')) return 'reel';
+      if (s.includes('اسلاید') || s.includes('کروسل') || s.includes('کاروسل')) return 'carousel';
+      if (s.includes('استوری')) return 'story';
+      return s;
+    }
+    function isTrialText(s) {
+      const t = normText(s);
+      return t.includes('ترایال') || t.includes('trial');
+    }
+    function findAnalyticsForCalendarRow(calRow) {
+      if (!calRow || !state.analytics || !state.analytics.length) return null;
+      const list = state.analytics;
+      const idMatch = String(calRow.notes || '').match(/\[#(\d+)\]/);
+      if (idMatch) {
+        const byId = list.find(a => String(toEnDigits(a.id)) === idMatch[1]);
+        if (byId) return byId;
+      }
+      const calIsTrial = isTrialText(calRow.status) || isTrialText(calRow.format);
+      const calDate = normDate(calRow.publishDate);
+      const calFmt = normFormat(calRow.format);
+      const calText = (calRow.title || '') + ' ' + (calRow.notes || '');
+
+      const pool = list.filter(a => {
+        const aTrial = isTrialText(a.format) || isTrialText(a.notes) || isTrialText(a.topic);
+        return calIsTrial ? aTrial : !aTrial;
+      });
+      if (!pool.length) return null;
+
+      if (calDate) {
+        const sameDate = pool.filter(a => normDate(a.date) === calDate);
+        if (sameDate.length === 1) return sameDate[0];
+        if (sameDate.length > 1) {
+          const sameFmt = calFmt ? sameDate.filter(a => normFormat(a.format) === calFmt) : [];
+          if (sameFmt.length === 1) return sameFmt[0];
+          const subPool = sameFmt.length ? sameFmt : sameDate;
+          const byTxt = fuzzyFindItem(calText, subPool.map(a => ({ _a: a, _txt: (a.topic || '') + ' ' + (a.hook || '') + ' ' + (a.notes || '') })), '_txt');
+          if (byTxt) return byTxt.item._a;
+          return subPool[0];
+        }
+      }
+
+      const enriched = pool.map(a => ({ _a: a, _txt: (a.topic || '') + ' ' + (a.hook || '') + ' ' + (a.notes || '') }));
+      const byTitle = fuzzyFindItem(calRow.title || '', enriched, '_txt');
+      if (byTitle) return byTitle.item._a;
+
+      if (calDate) {
+        const p = calDate.split('/').map(Number);
+        if (p.length === 3) {
+          const near = pool.filter(a => {
+            const ap = normDate(a.date).split('/').map(Number);
+            return ap.length === 3 && ap[0] === p[0] && ap[1] === p[1] && Math.abs(ap[2] - p[2]) <= 1;
+          });
+          if (near.length) {
+            const nearSameFmt = calFmt ? near.filter(a => normFormat(a.format) === calFmt) : near;
+            const cand = nearSameFmt.length ? nearSameFmt : near;
+            const nearHit = fuzzyFindItem(calText, cand.map(a => ({ _a: a, _txt: (a.topic || '') + ' ' + (a.hook || '') + ' ' + (a.notes || '') })), '_txt');
+            if (nearHit) return nearHit.item._a;
+            if (cand.length === 1) {
+              const targetD = normDate(cand[0].date);
+              const allCalRows = Object.values(state.months || {}).flatMap(m => (m && m.rows) || []);
+              const exactClaim = allCalRows.some(cr => !cr.isWeekHeader && cr.title && !isTrialText(cr.status) && normDate(cr.publishDate) === targetD);
+              if (!exactClaim) return cand[0];
+            }
+          }
+        }
+      }
+      return null;
+    }
+
     function getUnloggedPublishedPosts() {
       const result = [], seen = new Set();
       const order = state.monthOrder && state.monthOrder.length ? state.monthOrder : Object.keys(state.months || {});
@@ -861,11 +1029,11 @@
         for (let j = m.rows.length - 1; j >= 0; j--) {
           const r = m.rows[j];
           if (r.isWeekHeader || !r.title || r.status !== 'منتشر شده') continue;
-          const nt = normText(r.title);
-          if (!nt || seen.has(nt)) continue;
+          const nt = normText(r.title) + '|' + normDate(r.publishDate);
+          if (seen.has(nt)) continue;
           seen.add(nt);
-          if (!fuzzyFindItem(r.title, state.analytics, 'topic')) {
-            result.push({ title: r.title, date: r.publishDate || '', format: r.format || 'ریلز', month: order[i] });
+          if (!findAnalyticsForCalendarRow(r)) {
+            result.push({ title: r.title, date: r.publishDate || '', format: r.format || 'ریلز', month: order[i], row: r.row });
           }
         }
       }
@@ -1377,10 +1545,13 @@
         for (let i = weeks.length - 1; i >= 0; i--) if (weeks[i].rows.some(r => r.title)) { defaultOpenIdx = i; break; }
       }
 
+      const weeklyGoal = Number(config.weeklyGoal) || 0;
       document.getElementById('calendarAccordions').innerHTML = weeks.map((w, wi) => {
         const filled = w.rows.filter(r => r.title).length;
+        const pubCount = w.rows.filter(r => r.title && r.status === 'منتشر شده').length;
         const hasToday = todayNorm && w.rows.some(r => normDate(r.publishDate) === todayNorm);
         const accId = `calWeek_${wi}`;
+        const goalTag = (weeklyGoal > 0 && hasToday) ? `<span class="tag ${pubCount >= weeklyGoal ? 'tag-success' : 'tag-warning'}">${toFaDigits(pubCount)} از ${toFaDigits(weeklyGoal)} هدف</span>` : '';
         return `
           <div class="accordion ${wi === defaultOpenIdx ? 'open' : ''}" id="${accId}">
             <button class="acc-head" data-acc="${accId}" type="button">
@@ -1388,6 +1559,7 @@
                 <span>${esc(w.title.split('(')[0].trim())}</span>
                 <span class="tag tag-neutral">${toFaDigits(filled)} پست</span>
                 ${hasToday ? '<span class="tag tag-primary">هفته جاری</span>' : ''}
+                ${goalTag}
               </span>
               <span class="acc-chev">${ICONS.chevDown}</span>
             </button>
@@ -1395,8 +1567,10 @@
               ${w.rows.map(r => {
                 const isToday = todayNorm && normDate(r.publishDate) === todayNorm;
                 const dayNum = (r.publishDate || '').split('/').pop() || '-';
-                const stTag = r.status === 'منتشر شده' ? 'tag-success' : (r.status && r.status.includes('ترایال') ? 'tag-primary' : (r.status === 'آماده انتشار' ? 'tag-warning' : 'tag-neutral'));
-                const isPub = r.title && r.status === 'منتشر شده';
+                const isTrial = r.status && r.status.includes('ترایال');
+                const stTag = r.status === 'منتشر شده' ? 'tag-success' : (isTrial ? 'tag-primary' : (r.status === 'آماده انتشار' ? 'tag-warning' : 'tag-neutral'));
+                const isPubOrTrial = r.title && (r.status === 'منتشر شده' || isTrial);
+                const matchedStat = isPubOrTrial ? findAnalyticsForCalendarRow(r) : null;
                 return `
                   <div class="agenda-row ${isToday ? 'is-today' : ''}">
                     <div class="agenda-date">
@@ -1410,11 +1584,12 @@
                       <div class="agenda-sub">
                         ${isToday ? '<span class="tag tag-primary">امروز</span>' : ''}
                         ${r.status ? `<button class="tag tag-btn ${stTag}" data-act="quickStatusCal" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="تغییر سریع وضعیت">${esc(r.status)}</button>` : ''}
+                        ${matchedStat ? `<span class="stat-chip">${fmtCompact(matchedStat.views)} بازدید · ${fmtPct(matchedStat.engagement)}</span>` : ''}
                         ${r.totalMin ? `<span>${toFaDigits(r.totalMin)} دقیقه</span>` : ''}
                       </div>
                     </div>
                     <div style="display:flex; gap:2px; align-items:center;">
-                      ${isPub ? `<button class="icon-btn sm ghost" data-act="logCalPost" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="ثبت آمار این پست" style="color:var(--primary);">${ICONS.chartSm}</button>` : ''}
+                      ${isPubOrTrial ? `<button class="icon-btn sm ghost" data-act="logCalPost" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="${matchedStat ? 'مشاهده و ویرایش آمار این پست' : 'ثبت آمار این پست'}" style="color:${matchedStat ? 'var(--success)' : 'var(--primary)'};">${ICONS.chartSm}</button>` : ''}
                       <button class="icon-btn sm ghost" data-act="editCal" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="ویرایش">${ICONS.edit}</button>
                     </div>
                   </div>
@@ -1981,15 +2156,21 @@
       const tc = config.theme === 'light' ? '#f5f6f8' : (config.theme === 'obsidian' ? '#09090b' : '#080d18');
       document.getElementById('metaThemeColor').setAttribute('content', tc);
       document.getElementById('btnThemeToggle').innerHTML = config.theme === 'light' ? ICONS.moon : ICONS.sun;
-      document.getElementById('cfgThemeSelect').value = config.theme;
+      document.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('active', b.dataset.themePick === config.theme));
       Store.set('sazak_cfg_v4', config);
       if (activeTab === 'analytics') renderAnalytics();
     }
 
+    function applyDisplayPrefs() {
+      document.documentElement.setAttribute('data-density', config.density === 'compact' ? 'compact' : 'normal');
+      document.documentElement.setAttribute('data-fontsize', ['sm', 'md', 'lg'].includes(config.fontSize) ? config.fontSize : 'md');
+    }
+
     function renderSyncQueue() {
       const el = document.getElementById('syncQueueList');
+      if (!el) return;
       if (!syncQueue.length) { el.textContent = 'تمام تغییرات همگام هستند.'; return; }
-      el.innerHTML = syncQueue.map(q => `<div class="mini-row" style="flex-direction:row; justify-content:space-between;"><span>${esc(q.label)}</span><span style="color:var(--text-3);">${esc(q.time)}</span></div>`).join('');
+      el.innerHTML = syncQueue.map((q, idx) => `<div class="mini-row" style="flex-direction:row; justify-content:space-between; align-items:center; gap:8px;"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(q.label)}</span><span style="display:flex; align-items:center; gap:6px; flex-shrink:0;"><span style="color:var(--text-3); font-size:10.5px;">${esc(q.time)}</span><button class="icon-btn sm ghost" data-del-queue="${idx}" type="button" aria-label="حذف از صف">${ICONS.x}</button></span></div>`).join('');
     }
 
     function switchTab(tab) {
@@ -2007,7 +2188,9 @@
     function initEvents() {
       document.querySelectorAll('.dock-btn[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       document.getElementById('btnThemeToggle').addEventListener('click', () => applyTheme(config.theme === 'dark' ? 'obsidian' : (config.theme === 'obsidian' ? 'light' : 'dark')));
-      document.getElementById('cfgThemeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
+      document.getElementById('themeSwatches').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-theme-pick]'); if (b) { vibrateTap(10); applyTheme(b.dataset.themePick); }
+      });
       document.getElementById('btnQuickSync').addEventListener('click', () => fetchFromSheet(false, true));
       document.getElementById('btnForceSync').addEventListener('click', () => { config.lastHash = ''; fetchFromSheet(false, true); });
 
@@ -2074,6 +2257,12 @@
           renderPipeline();
           return;
         }
+        const delQ = e.target.closest('[data-del-queue]');
+        if (delQ) {
+          const qi = Number(delQ.dataset.delQueue);
+          if (!isNaN(qi) && qi >= 0 && qi < syncQueue.length) { syncQueue.splice(qi, 1); persistLocal(); showToast('آیتم از صف حذف شد.', 'warning'); }
+          return;
+        }
         const stabBtn = e.target.closest('[data-stab]');
         if (stabBtn) {
           const t = stabBtn.dataset.stab;
@@ -2109,7 +2298,11 @@
         else if (act === 'logCalPost') {
           const m = state.months[actBtn.dataset.month];
           const r = m && m.rows.find(x => !x.isWeekHeader && Number(x.row) === row);
-          if (r) openAnalyticsModal(null, { topic: r.title, date: r.publishDate, format: r.format || 'ریلز' });
+          if (r) {
+            const matched = findAnalyticsForCalendarRow(r);
+            if (matched) openAnalyticsModal(matched, null);
+            else openAnalyticsModal(null, { topic: r.title, date: r.publishDate, format: r.format || 'ریلز', notes: isTrialText(r.status) ? 'ترایال' : '' });
+          }
         } else if (act === 'editAnalytics') {
           const p = state.analytics.find(x => Number(x.row) === row);
           if (p) openAnalyticsModal(p, null);
@@ -2127,20 +2320,69 @@
       // Settings values & listeners
       document.getElementById('cfgApiUrl').value = config.apiUrl || '';
       document.getElementById('cfgToken').value = config.token || '';
+      document.getElementById('cfgAutoSync').checked = config.autoSync !== false;
+      document.getElementById('cfgDensity').value = config.density || 'normal';
+      document.getElementById('cfgFontSize').value = config.fontSize || 'md';
+      document.getElementById('cfgStartTab').value = config.startTab || 'pipeline';
+      document.getElementById('cfgHaptics').checked = config.haptics !== false;
       document.getElementById('cfgDefFormat').value = config.defFormat || 'ریل';
       document.getElementById('cfgDefEditor').value = config.defEditor || 'تیم تدوین';
       document.getElementById('cfgDefTransferStatus').value = config.defTransferStatus || 'آماده انتشار';
+      document.getElementById('cfgWeeklyGoal').value = config.weeklyGoal !== undefined ? config.weeklyGoal : 4;
+
+      const eyeBtn = document.getElementById('btnToggleTokenEye');
+      if (eyeBtn) {
+        eyeBtn.innerHTML = ICONS.eye;
+        eyeBtn.addEventListener('click', () => {
+          const inp = document.getElementById('cfgToken');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+      }
+      document.getElementById('cfgAutoSync').addEventListener('change', (e) => {
+        config.autoSync = e.target.checked; Store.set('sazak_cfg_v4', config);
+        showToast(config.autoSync ? 'همگام‌سازی خودکار فعال شد.' : 'همگام‌سازی خودکار غیرفعال شد.', 'success');
+      });
+      const saveAppearance = () => {
+        config.density = document.getElementById('cfgDensity').value;
+        config.fontSize = document.getElementById('cfgFontSize').value;
+        config.startTab = document.getElementById('cfgStartTab').value;
+        config.haptics = document.getElementById('cfgHaptics').checked;
+        Store.set('sazak_cfg_v4', config);
+        applyDisplayPrefs();
+        showToast('تنظیمات ظاهر ذخیره شد.', 'success');
+      };
+      document.getElementById('cfgDensity').addEventListener('change', saveAppearance);
+      document.getElementById('cfgFontSize').addEventListener('change', saveAppearance);
+      document.getElementById('cfgStartTab').addEventListener('change', saveAppearance);
+      document.getElementById('cfgHaptics').addEventListener('change', saveAppearance);
 
       const saveDefs = () => {
         config.defFormat = document.getElementById('cfgDefFormat').value;
         config.defEditor = document.getElementById('cfgDefEditor').value.trim() || 'تیم تدوین';
         config.defTransferStatus = document.getElementById('cfgDefTransferStatus').value;
+        config.weeklyGoal = Math.max(0, Math.min(14, Number(document.getElementById('cfgWeeklyGoal').value) || 0));
         Store.set('sazak_cfg_v4', config);
+        renderCalendar();
         showToast('پیش‌فرض‌ها ذخیره شد.', 'success');
       };
       document.getElementById('cfgDefFormat').addEventListener('change', saveDefs);
       document.getElementById('cfgDefTransferStatus').addEventListener('change', saveDefs);
       document.getElementById('cfgDefEditor').addEventListener('change', saveDefs);
+      document.getElementById('cfgWeeklyGoal').addEventListener('change', saveDefs);
+
+      const inpImport = document.getElementById('inpImportJson');
+      document.getElementById('btnImportJson').addEventListener('click', () => inpImport && inpImport.click());
+      if (inpImport) {
+        inpImport.addEventListener('change', async (e) => {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          try {
+            const parsed = JSON.parse(await f.text());
+            if (!parsed || !Array.isArray(parsed.pipeline) || typeof parsed.months !== 'object') throw new Error('ساختار فایل بکاپ معتبر نیست.');
+            state = parsed; persistLocal(); renderAll(); showToast('بکاپ با موفقیت بازیابی شد.', 'success');
+          } catch (err) { showToast('خطا در بازیابی بکاپ: ' + (err.message || ''), 'danger'); }
+          finally { inpImport.value = ''; }
+        });
+      }
 
       document.getElementById('btnSaveApi').addEventListener('click', () => {
         config.apiUrl = document.getElementById('cfgApiUrl').value.trim();
@@ -2164,6 +2406,7 @@
         a.download = `sazak-backup-${Date.now()}.json`; a.click(); showToast('بکاپ دانلود شد.', 'success');
       });
       document.getElementById('btnResetDemo').addEventListener('click', () => {
+        if (!window.confirm('حافظه محلی روی این دستگاه پاک شود؟ (اطلاعات داخل گوگل شیت دست‌نخورده می‌ماند)')) return;
         state = JSON.parse(JSON.stringify(INITIAL_SNAPSHOT)); syncQueue = []; config.lastHash = ''; lastSyncOk = false; lastSyncError = '';
         persistLocal(); renderAll();
         if (config.apiUrl && navigator.onLine) {
@@ -2174,6 +2417,7 @@
         }
       });
       document.getElementById('btnClearCache').addEventListener('click', async () => {
+        if (!window.confirm('کش برنامه پاک و صفحه دوباره بارگذاری شود؟')) return;
         try {
           if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
           if ('serviceWorker' in navigator) {
@@ -2204,9 +2448,13 @@
     // ==================== BOOT ====================
     mountStaticIcons();
     applyTheme(config.theme);
+    applyDisplayPrefs();
     initEvents();
+    if (config.startTab && ['pipeline', 'calendar', 'analytics'].includes(config.startTab) && config.startTab !== 'pipeline') {
+      switchTab(config.startTab);
+    }
     renderAll();
-    if (config.apiUrl && navigator.onLine) fetchFromSheet(true, false);
+    if (config.apiUrl && config.autoSync !== false && navigator.onLine) fetchFromSheet(true, false);
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(r => { if (r && r.update) r.update(); }).catch(() => {}); });
