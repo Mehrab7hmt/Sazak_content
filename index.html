@@ -475,6 +475,33 @@
     .dp-dot { width: 5px; height: 5px; border-radius: 50%; }
     .dp-dot.one { background: var(--success); }
     .dp-dot.multi { background: var(--danger); }
+    .dp-dot.pub { background: var(--success); }
+    .dp-dot.sched { background: var(--warning); }
+    .dp-dots { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 5px; }
+    .header-cal-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 34px; padding: 0 11px; border-radius: 99px;
+      background: var(--card); border: 1px solid var(--border-strong);
+      color: var(--text); font-size: 11.5px; font-weight: 700;
+      box-shadow: var(--rim); transition: transform .12s ease, border-color .15s;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .header-cal-btn:active { transform: scale(0.94); }
+    .header-cal-btn svg { color: var(--primary); }
+    .dp-day-details {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: none; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto;
+    }
+    .dp-day-details.open { display: flex; }
+    .dp-detail-head { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+    .dp-detail-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 9px; font-size: 11.5px; cursor: pointer;
+    }
+    .tag-aparat { background: rgba(237, 20, 91, 0.14); color: #f43f5e; border: 1px solid rgba(237, 20, 91, 0.35); }
+    .tag-aparat-off { background: transparent; color: var(--text-3); border: 1px dashed var(--border-strong); opacity: 0.78; }
+    .unlogged-scroll { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .dp-day.selected .dp-dot { background: #ffffff; }
     .dp-foot {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -500,6 +527,7 @@
           </div>
         </div>
       </div>
+      <button class="header-cal-btn" id="btnHeaderCalendar" type="button" title="نمای تقویم شمسی محتواها"></button>
       <div class="header-actions">
         <button class="icon-btn" id="btnQuickSync" type="button" aria-label="همگام‌سازی"></button>
         <button class="icon-btn" id="btnThemeToggle" type="button" aria-label="تغییر تم"></button>
@@ -738,7 +766,7 @@
             <button class="btn btn-secondary btn-sm" id="btnImportJson" type="button">بازیابی از فایل بکاپ JSON</button>
             <input type="file" id="inpImportJson" accept=".json,application/json" style="display:none;">
 
-            <div class="settings-subhead" style="margin-top:6px;">وضعیت اپلیکیشن (نسخه ۶.۴.۱)</div>
+            <div class="settings-subhead" style="margin-top:6px;">وضعیت اپلیکیشن (نسخه ۶.۵.۰)</div>
             <div id="pwaStatusHint" style="font-size:11.5px; color:var(--text-3);"></div>
             <button class="btn btn-primary btn-sm" id="btnInstallPwa" type="button" style="display:none;">نصب اپلیکیشن (PWA)</button>
 
@@ -797,10 +825,11 @@
       </div>
       <div class="dp-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
       <div class="dp-grid" id="dpGrid"></div>
+      <div class="dp-day-details" id="dpDayDetails"></div>
       <div class="dp-foot">
         <div class="dp-legend">
-          <span class="dp-leg-item"><span class="dp-dot one"></span>۱ پست</span>
-          <span class="dp-leg-item"><span class="dp-dot multi"></span>۲+ پست</span>
+          <span class="dp-leg-item"><span class="dp-dot pub"></span>منتشر شده</span>
+          <span class="dp-leg-item"><span class="dp-dot sched"></span>زمان‌بندی شده</span>
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-soft btn-sm" id="dpTodayBtn" type="button">امروز</button>
@@ -960,6 +989,27 @@
       const t = normText(s);
       return t.includes('ترایال') || t.includes('trial');
     }
+    function isAparatRow(r) {
+      if (!r) return false;
+      const t = normText((r.notes || '') + ' ' + (r.format || ''));
+      return t.includes('آپارات') || t.includes('اپارات') || t.includes('aparat');
+    }
+    function toggleAparatInNotes(notes, forceVal) {
+      const raw = String(notes || '').trim();
+      const has = /\[آپارات\]/i.test(raw) || normText(raw).includes('آپارات') || normText(raw).includes('اپارات');
+      const next = (forceVal !== undefined) ? Boolean(forceVal) : !has;
+      let cleaned = raw.replace(/\s*\[آپارات\]\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      if (next) return cleaned ? (cleaned + ' [آپارات]') : '[آپارات]';
+      return cleaned.replace(/(^|\s)(آپارات|اپارات)(\s|$)/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    }
+    function isDeletedOrArchivedRow(r) {
+      if (!r) return false;
+      const st = normText(r.status || '');
+      const nt = normText(r.notes || '');
+      if (st.includes('حذف') || st.includes('آرشیو') || st.includes('ارشیو') || st.includes('لغو')) return true;
+      if (nt.includes('پاک شد') || nt.includes('حذف شد') || nt.includes('حذف شده') || nt.includes('آرشیو') || nt.includes('ارشیو') || nt.includes('لغو شد') || nt.includes('بدون نیاز') || nt.includes('بدون نیاز') || nt.includes('بدون آمار') || String(r.notes || '').includes('[حذف]') || String(r.notes || '').includes('[بدون‌نیاز]')) return true;
+      return false;
+    }
     function wholeWordOverlap(aText, bText) {
       const stop = new Set(['یک','یه','تا','با','به','در','از','برای','روی','که','این','آن','را','ها','های','قسمت']);
       const tokA = new Set(normText(aText).split(' ').filter(w => w.length >= 2 && !stop.has(w)));
@@ -1041,7 +1091,7 @@
         if (!m || !m.rows) continue;
         for (let j = m.rows.length - 1; j >= 0; j--) {
           const r = m.rows[j];
-          if (r.isWeekHeader || !r.title || r.status !== 'منتشر شده') continue;
+          if (r.isWeekHeader || !r.title || r.status !== 'منتشر شده' || isDeletedOrArchivedRow(r)) continue;
           const nt = mName + ':' + r.row;
           if (seen.has(nt)) continue;
           seen.add(nt);
@@ -1359,7 +1409,7 @@
           activeMonth = mName;
         }
       } else if (action === 'upsertAnalytics' || action === 'addAnalytics') {
-        const existing = action === 'upsertAnalytics' ? (state.analytics.find(x => Number(x.row) === Number(p.row)) || (fuzzyFindItem(p.topic, state.analytics, 'topic') || {}).item) : null;
+        const existing = (action === 'upsertAnalytics' && Number(p.row) >= 3) ? state.analytics.find(x => Number(x.row) === Number(p.row)) : null;
         const calc = (o) => {
           const v = Number(o.views) || 0, sum = (Number(o.likes)||0)+(Number(o.comments)||0)+(Number(o.shares)||0)+(Number(o.saves)||0);
           o.engagement = v > 0 ? Math.round((sum / v) * 10000) / 100 : 0;
@@ -1582,22 +1632,25 @@
                 const isToday = todayNorm && normDate(r.publishDate) === todayNorm;
                 const dayNum = (r.publishDate || '').split('/').pop() || '-';
                 const isTrial = r.status && r.status.includes('ترایال');
-                const stTag = r.status === 'منتشر شده' ? 'tag-success' : (isTrial ? 'tag-primary' : (r.status === 'آماده انتشار' ? 'tag-warning' : 'tag-neutral'));
+                const isArch = isDeletedOrArchivedRow(r);
+                const isAparat = r.title && isAparatRow(r);
+                const stTag = isArch ? 'tag-danger' : (r.status === 'منتشر شده' ? 'tag-success' : (isTrial ? 'tag-primary' : (r.status === 'آماده انتشار' ? 'tag-warning' : 'tag-neutral')));
                 const isPubOrTrial = r.title && (r.status === 'منتشر شده' || isTrial);
                 const matchedStat = isPubOrTrial ? (calStatMap.get(activeMonth + ':' + r.row) || null) : null;
                 return `
-                  <div class="agenda-row ${isToday ? 'is-today' : ''}">
+                  <div class="agenda-row ${isToday ? 'is-today' : ''}" style="${isArch ? 'opacity:0.7;' : ''}">
                     <div class="agenda-date">
                       <span class="agenda-day-num">${esc(dayNum)}</span>
                       <span class="agenda-day-name">${esc((r.weekday || '').slice(0, 5))}</span>
                     </div>
                     <div class="agenda-main">
-                      <div class="agenda-title" data-act="editCal" data-month="${esc(activeMonth)}" data-row="${r.row}" style="cursor:pointer; color:${r.title ? 'var(--text)' : 'var(--text-3)'}; font-weight:${r.title ? '600' : '400'};">
+                      <div class="agenda-title" data-act="editCal" data-month="${esc(activeMonth)}" data-row="${r.row}" style="cursor:pointer; color:${r.title ? 'var(--text)' : 'var(--text-3)'}; font-weight:${r.title ? '600' : '400'}; ${isArch ? 'text-decoration:line-through;' : ''}">
                         ${esc(r.title || 'روز خالی — برای ثبت بزنید')}
                       </div>
                       <div class="agenda-sub">
                         ${isToday ? '<span class="tag tag-primary">امروز</span>' : ''}
                         ${r.status ? `<button class="tag tag-btn ${stTag}" data-act="quickStatusCal" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="تغییر سریع وضعیت">${esc(r.status)}</button>` : ''}
+                        ${r.title ? `<button class="tag tag-btn ${isAparat ? 'tag-aparat' : 'tag-aparat-off'}" data-act="toggleAparatCal" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="${isAparat ? 'منتشر شده در آپارات (برای برداشتن بزنید)' : 'ثبت انتشار در آپارات'}">آپارات</button>` : ''}
                         ${matchedStat ? `<span class="stat-chip">${fmtCompact(matchedStat.views)} بازدید · ${fmtPct(matchedStat.engagement)}</span>` : ''}
                         ${r.totalMin ? `<span>${toFaDigits(r.totalMin)} دقیقه</span>` : ''}
                       </div>
@@ -1640,15 +1693,20 @@
               <span class="acc-chev">${ICONS.chevDown}</span>
             </button>
             <div class="acc-body">
-              ${unlogged.slice(0, 8).map((u, idx) => `
-                <div class="mini-row" style="flex-direction:row; align-items:center; justify-content:space-between; gap:8px;">
-                  <div style="min-width:0; flex:1;">
-                    <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(u.title)}</div>
-                    <div style="font-size:10.5px; color:var(--text-3);">${esc(u.date)} · ${esc(u.format)}</div>
+              <div class="unlogged-scroll">
+                ${unlogged.map(u => `
+                  <div class="mini-row" style="flex-direction:row; align-items:center; justify-content:space-between; gap:6px;">
+                    <div style="min-width:0; flex:1;">
+                      <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(u.title)}</div>
+                      <div style="font-size:10.5px; color:var(--text-3);">${esc(u.date)} · ${esc(u.format)}</div>
+                    </div>
+                    <div style="display:flex; gap:4px; align-items:center; flex-shrink:0;">
+                      <button class="btn btn-primary btn-sm" data-act="logUnlogged" data-month="${esc(u.month)}" data-row="${u.row}" type="button">ثبت آمار</button>
+                      <button class="icon-btn sm ghost" data-act="dismissUnlogged" data-month="${esc(u.month)}" data-row="${u.row}" type="button" title="حذف شده یا نیاز به آمار ندارد">${ICONS.x}</button>
+                    </div>
                   </div>
-                  <button class="btn btn-primary btn-sm" data-act="logUnlogged" data-uidx="${idx}" type="button">ثبت آمار</button>
-                </div>
-              `).join('')}
+                `).join('')}
+              </div>
             </div>
           </div>`;
       } else unloggedWrap.innerHTML = '';
@@ -1804,25 +1862,41 @@
 
     let dpTargetInput = null, dpYear = 1405, dpMonth = 9, dpSelectedNorm = '';
 
-    function getDateOccupancyMap() {
-      const counts = {};
-      const add = (dStr) => { const n = normDate(dStr); if (/^\d{4}\/\d{2}\/\d{2}$/.test(n)) counts[n] = (counts[n] || 0) + 1; };
-      (state.pipeline || []).forEach(p => { if (p.title && p.targetDate && p.status !== 'منتشر شده') add(p.targetDate); });
-      Object.values(state.months || {}).forEach(m => {
-        (m.rows || []).forEach(r => { if (!r.isWeekHeader && r.title && r.publishDate) add(r.publishDate); });
+    function getDateStatusMap() {
+      const map = {};
+      const ensure = (n) => { if (!map[n]) map[n] = { pub: 0, sched: 0, items: [] }; return map[n]; };
+      (state.pipeline || []).forEach(p => {
+        if (!p.title || !p.targetDate || p.status === 'منتشر شده') return;
+        const n = normDate(p.targetDate);
+        if (!/^\d{4}\/\d{2}\/\d{2}$/.test(n)) return;
+        const entry = ensure(n);
+        entry.sched++;
+        entry.items.push({ source: 'pipeline', row: p.row, title: p.title, status: p.status || 'پایپ‌لاین', format: p.format || '', aparat: isAparatRow(p) });
       });
-      return counts;
+      Object.keys(state.months || {}).forEach(mName => {
+        const m = state.months[mName];
+        (m && m.rows || []).forEach(r => {
+          if (r.isWeekHeader || !r.title || !r.publishDate) return;
+          const n = normDate(r.publishDate);
+          if (!/^\d{4}\/\d{2}\/\d{2}$/.test(n)) return;
+          const entry = ensure(n);
+          const isPub = r.status === 'منتشر شده' || (r.status && r.status.includes('ترایال'));
+          if (isPub) entry.pub++; else entry.sched++;
+          entry.items.push({ source: 'calendar', month: mName, row: r.row, title: r.title, status: r.status || 'زمان‌بندی شده', format: r.format || '', aparat: isAparatRow(r) });
+        });
+      });
+      return map;
     }
 
     function openJalaliPicker(inputEl) {
-      dpTargetInput = inputEl;
-      const curNorm = normDate(inputEl.value);
-      const todayNorm = getTodayJalaliDate() || '1405/09/10';
+      dpTargetInput = inputEl || null;
+      const curNorm = inputEl ? normDate(inputEl.value) : '';
+      const todayNorm = getTodayJalaliDate() || '1405/09/14';
       const base = /^\d{4}\/\d{2}\/\d{2}$/.test(curNorm) ? curNorm : todayNorm;
       const parts = base.split('/');
       dpYear = parseInt(parts[0], 10) || getCurrentJalaliYear();
       dpMonth = parseInt(parts[1], 10) || 9;
-      dpSelectedNorm = /^\d{4}\/\d{2}\/\d{2}$/.test(curNorm) ? curNorm : '';
+      dpSelectedNorm = /^\d{4}\/\d{2}\/\d{2}$/.test(curNorm) ? curNorm : (!inputEl ? todayNorm : '');
       renderJalaliPicker();
       document.getElementById('dpBackdrop').classList.add('open');
     }
@@ -1830,6 +1904,33 @@
     function closeJalaliPicker() {
       document.getElementById('dpBackdrop').classList.remove('open');
       dpTargetInput = null;
+    }
+
+    function renderJalaliDayDetails(norm, statusMap) {
+      const box = document.getElementById('dpDayDetails');
+      if (!box) return;
+      if (dpTargetInput || !norm) { box.classList.remove('open'); box.innerHTML = ''; return; }
+      const info = statusMap[norm] || { pub: 0, sched: 0, items: [] };
+      const faDate = toFaDigits(norm);
+      box.classList.add('open');
+      box.innerHTML = `
+        <div class="dp-detail-head">
+          <span>محتواهای ${faDate}</span>
+          <button class="btn btn-soft btn-sm" data-dp-add="${norm}" type="button" style="height:26px; padding:0 8px; font-size:11px;">+ ثبت محتوا</button>
+        </div>
+        ${info.items.length ? info.items.map(it => {
+          const isPub = it.status === 'منتشر شده' || it.status.includes('ترایال');
+          const stCls = isPub ? 'tag-success' : 'tag-warning';
+          const actAttrs = it.source === 'calendar' ? `data-dp-open-cal="${esc(it.month)}" data-row="${it.row}"` : `data-dp-open-pipe="${it.row}"`;
+          return `<div class="dp-detail-item" ${actAttrs}>
+            <div style="min-width:0; flex:1; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(it.title)}</div>
+            <div style="display:flex; gap:4px; align-items:center; flex-shrink:0;">
+              ${it.aparat ? '<span class="tag tag-aparat" style="font-size:9.5px; padding:1px 5px;">آپارات</span>' : ''}
+              <span class="tag ${stCls}" style="font-size:9.5px; padding:1px 6px;">${esc(it.status)}</span>
+            </div>
+          </div>`;
+        }).join('') : '<div style="font-size:11.5px; color:var(--text-3); text-align:center; padding:6px 0;">محتوایی برای این روز ثبت نشده است.</div>'}
+      `;
     }
 
     function renderJalaliPicker() {
@@ -1840,7 +1941,7 @@
       // JS getUTCDay(): 0=Sun..6=Sat -> Persian grid index: Sat=0, Sun=1, Mon=2, Tue=3, Wed=4, Thu=5, Fri=6
       const firstDow = (jalaliToGregorianLocal(dpYear, dpMonth, 1).getUTCDay() + 1) % 7;
       const todayNorm = getTodayJalaliDate();
-      const occ = getDateOccupancyMap();
+      const statusMap = getDateStatusMap();
 
       let html = '';
       for (let i = 0; i < firstDow; i++) html += '<div class="dp-day empty"></div>';
@@ -1848,11 +1949,18 @@
         const norm = `${dpYear}/${String(dpMonth).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
         const isToday = norm === todayNorm;
         const isSel = norm === dpSelectedNorm;
-        const cnt = occ[norm] || 0;
-        const dotHtml = cnt === 1 ? '<span class="dp-dot one"></span>' : (cnt >= 2 ? '<span class="dp-dot multi"></span>' : '');
-        html += `<button class="dp-day ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-dp-date="${norm}" type="button"><span>${toFaDigits(d)}</span>${dotHtml}</button>`;
+        const st = statusMap[norm];
+        let dots = '';
+        if (st) {
+          if (st.pub > 0) dots += '<span class="dp-dot pub"></span>';
+          if (st.sched > 0) dots += '<span class="dp-dot sched"></span>';
+          if (st.pub >= 2 && st.sched === 0) dots += '<span class="dp-dot pub"></span>';
+          if (st.sched >= 2 && st.pub === 0) dots += '<span class="dp-dot sched"></span>';
+        }
+        html += `<button class="dp-day ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-dp-date="${norm}" type="button"><span>${toFaDigits(d)}</span><span class="dp-dots">${dots}</span></button>`;
       }
       document.getElementById('dpGrid').innerHTML = html;
+      renderJalaliDayDetails(dpSelectedNorm, statusMap);
     }
 
     function openModal(title, html) { document.getElementById('modalTitle').textContent = title; document.getElementById('modalBody').innerHTML = html; document.getElementById('modalBackdrop').classList.add('open'); }
@@ -1919,7 +2027,7 @@
     function openQuickStatusCalendar(monthName, rowNum) {
       const m = state.months[monthName], r = m && m.rows.find(x => !x.isWeekHeader && Number(x.row) === Number(rowNum));
       if (!r) return;
-      const opts = ['منتشر شده', 'منتشر شده (ترایال)', 'آماده انتشار', 'منتشر نشده'];
+      const opts = ['منتشر شده', 'منتشر شده (ترایال)', 'آماده انتشار', 'منتشر نشده', 'آرشیو / حذف شده'];
       openModal('تغییر سریع وضعیت تقویم', `
         <div class="form-stack">
           <div style="font-size:12.5px; color:var(--text-2); margin-bottom:2px;">${esc(r.title || r.publishDate)}</div>
@@ -2069,7 +2177,11 @@
             <div class="field"><label>تاریخ انتشار (تغییر برای جابه‌جایی)</label>${dateInputHtml("newDate", r.publishDate, "۱۴۰۵/۰۹/۱۰", false)}</div>
             <div class="field"><label>فرمت</label><input class="input" name="format" value="${esc(r.format || config.defFormat || 'ریل')}"></div>
           </div>
-          <div class="field"><label>وضعیت</label><select class="select" name="status">${['','آماده انتشار','منتشر شده','منتشر شده (ترایال)','منتشر نشده'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s||'خالی'}</option>`).join('')}</select></div>
+          <div class="field"><label>وضعیت</label><select class="select" name="status">${['','آماده انتشار','منتشر شده','منتشر شده (ترایال)','منتشر نشده','آرشیو / حذف شده'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s||'خالی'}</option>`).join('')}</select></div>
+          <div class="toggle-row" style="padding:2px 0;">
+            <label for="chkCalAparat">منتشر شده در آپارات</label>
+            <label class="switch"><input type="checkbox" id="chkCalAparat" name="aparat" ${isAparatRow(r) ? 'checked' : ''}><span class="switch-slider"></span></label>
+          </div>
           <div class="form-2col">
             <div class="field"><label>ضبط (دقیقه)</label><input class="input" name="recordMin" type="number" value="${esc(r.recordMin || '')}"></div>
             <div class="field"><label>تدوین (دقیقه)</label><input class="input" name="editMin" type="number" value="${esc(r.editMin || '')}"></div>
@@ -2091,6 +2203,9 @@
       document.getElementById('frmCalEdit').addEventListener('submit', (e) => {
         e.preventDefault();
         const p = Object.fromEntries(new FormData(e.target).entries());
+        const aparatChecked = Boolean(e.target.elements.aparat && e.target.elements.aparat.checked);
+        p.notes = toggleAparatInNotes(p.notes || '', aparatChecked);
+        delete p.aparat;
         const newNorm = normDate(p.newDate);
         if (newNorm && origNormDate && newNorm !== origNormDate && p.title) {
           enqueueAndSync('rescheduleCalendarRow', {
@@ -2138,7 +2253,7 @@
         e.preventDefault();
         const p = Object.fromEntries(new FormData(e.target).entries());
         if (isEdit) p.row = existing.row;
-        enqueueAndSync('upsertAnalytics', p, isEdit ? 'آمار ویرایش شد' : 'آمار ثبت شد');
+        enqueueAndSync(isEdit ? 'upsertAnalytics' : 'addAnalytics', p, isEdit ? 'آمار ویرایش شد' : 'آمار ثبت شد');
         closeModal();
       });
     }
@@ -2146,6 +2261,13 @@
     // ==================== MOUNT & EVENTS ====================
     function mountStaticIcons() {
       document.getElementById('btnQuickSync').innerHTML = ICONS.refresh;
+      const hCalBtn = document.getElementById('btnHeaderCalendar');
+      if (hCalBtn) {
+        const td = getTodayJalaliDate();
+        let lbl = 'تقویم';
+        if (td) { const ps = td.split('/'); const mn = PERSIAN_MONTHS[parseInt(ps[1], 10) - 1] || ''; lbl = `${toFaDigits(parseInt(ps[2], 10))} ${mn}`; }
+        hCalBtn.innerHTML = ICONS.calSm + `<span>${lbl}</span>`;
+      }
       document.getElementById('dockPipeline').innerHTML = ICONS.layers + '<span>پایپ‌لاین</span>';
       document.getElementById('dockCalendar').innerHTML = ICONS.calendar + '<span>تقویم</span>';
       document.getElementById('dockAnalytics').innerHTML = ICONS.chart + '<span>تحلیل</span>';
@@ -2244,16 +2366,35 @@
       document.getElementById('dpCloseBtn').addEventListener('click', closeJalaliPicker);
       document.getElementById('dpPrevMonth').addEventListener('click', () => { dpMonth--; if (dpMonth < 1) { dpMonth = 12; dpYear--; } renderJalaliPicker(); });
       document.getElementById('dpNextMonth').addEventListener('click', () => { dpMonth++; if (dpMonth > 12) { dpMonth = 1; dpYear++; } renderJalaliPicker(); });
+      document.getElementById('btnHeaderCalendar').addEventListener('click', () => { vibrateTap(10); openJalaliPicker(null); });
       document.getElementById('dpTodayBtn').addEventListener('click', () => {
         const td = getTodayJalaliDate();
-        if (td && dpTargetInput) { dpTargetInput.value = toFaDigits(td); vibrateTap(10); closeJalaliPicker(); }
+        if (!td) return;
+        if (dpTargetInput) { dpTargetInput.value = toFaDigits(td); vibrateTap(10); closeJalaliPicker(); }
+        else {
+          const ps = td.split('/'); dpYear = parseInt(ps[0], 10) || dpYear; dpMonth = parseInt(ps[1], 10) || dpMonth; dpSelectedNorm = td;
+          vibrateTap(10); renderJalaliPicker();
+        }
       });
       document.getElementById('dpGrid').addEventListener('click', (e) => {
         const b = e.target.closest('[data-dp-date]');
-        if (!b || !dpTargetInput) return;
-        dpTargetInput.value = toFaDigits(b.dataset.dpDate);
+        if (!b) return;
         vibrateTap(10);
-        closeJalaliPicker();
+        if (dpTargetInput) {
+          dpTargetInput.value = toFaDigits(b.dataset.dpDate);
+          closeJalaliPicker();
+        } else {
+          dpSelectedNorm = b.dataset.dpDate;
+          renderJalaliPicker();
+        }
+      });
+      document.getElementById('dpDayDetails').addEventListener('click', (e) => {
+        const addBtn = e.target.closest('[data-dp-add]');
+        if (addBtn) { const d = toFaDigits(addBtn.dataset.dpAdd); closeJalaliPicker(); openScheduleModal(null, d); return; }
+        const calIt = e.target.closest('[data-dp-open-cal]');
+        if (calIt) { const mn = calIt.dataset.dpOpenCal, rn = Number(calIt.dataset.row); closeJalaliPicker(); openCalendarEditModal(mn, rn); return; }
+        const pipeIt = e.target.closest('[data-dp-open-pipe]');
+        if (pipeIt) { const it = state.pipeline.find(x => Number(x.row) === Number(pipeIt.dataset.dpOpenPipe)); closeJalaliPicker(); if (it) openPipelineModal(it); return; }
       });
 
       document.body.addEventListener('click', (e) => {
@@ -2320,9 +2461,28 @@
         } else if (act === 'editAnalytics') {
           const p = state.analytics.find(x => Number(x.row) === row);
           if (p) openAnalyticsModal(p, null);
+        } else if (act === 'toggleAparatCal') {
+          const mn = actBtn.dataset.month, m = state.months[mn];
+          const r = m && m.rows.find(x => !x.isWeekHeader && Number(x.row) === row);
+          if (r) {
+            vibrateTap(10);
+            const nextState = !isAparatRow(r);
+            const nextNotes = toggleAparatInNotes(r.notes, nextState);
+            enqueueAndSync('updateCalendarRow', { monthName: mn, row, notes: nextNotes }, nextState ? 'انتشار در آپارات ثبت شد' : 'تگ آپارات برداشته شد');
+          }
         } else if (act === 'logUnlogged') {
-          const u = getUnloggedPublishedPosts()[Number(actBtn.dataset.uidx)];
-          if (u) openAnalyticsModal(null, { topic: u.title, date: u.date, format: u.format });
+          const mn = actBtn.dataset.month, m = state.months[mn];
+          const r = m && m.rows.find(x => !x.isWeekHeader && Number(x.row) === row);
+          if (r) openAnalyticsModal(null, { topic: r.title, date: r.publishDate, format: r.format || 'ریلز' });
+        } else if (act === 'dismissUnlogged') {
+          const mn = actBtn.dataset.month, m = state.months[mn];
+          const r = m && m.rows.find(x => !x.isWeekHeader && Number(x.row) === row);
+          if (r) {
+            vibrateTap(10);
+            const curNotes = String(r.notes || '').trim();
+            const nextNotes = curNotes.includes('[بدون‌نیاز]') ? curNotes : (curNotes ? curNotes + ' [بدون‌نیاز]' : '[بدون‌نیاز]');
+            enqueueAndSync('updateCalendarRow', { monthName: mn, row, notes: nextNotes }, 'از لیست بدون آمار خارج شد');
+          }
         }
       });
 
