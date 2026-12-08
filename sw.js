@@ -1,5 +1,5 @@
-const CACHE_VERSION = 'sazak-studio-v6.8.0';
-const CORE_ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_VERSION = 'sazak-studio-v7.0.0';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './YekanBakh-400.woff2', './YekanBakh-600.woff2', './YekanBakh-800.woff2'];
 const OPTIONAL_ASSETS = ['./icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -38,17 +38,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Never intercept Google Apps Script requests
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
-    return;
-  }
+  if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) return;
+  if (url.origin !== self.location.origin) return;
 
-  // Only cache same-origin app assets
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-
-  // Network-First for HTML/navigation so GitHub Pages updates appear immediately
   const isNav = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isNav) {
     event.respondWith(
@@ -65,7 +57,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-While-Revalidate for static icons & manifest
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req).then((res) => {
