@@ -389,6 +389,53 @@
     .timer-bar.active { display: flex; }
 
     /* Clean Symmetrical 4-Tab Native Bottom Dock */
+    /* === v8.0.0 Clean 2-Line Cards, Pin, Undo Toast === */
+    .task-card { padding: 11px 13px; border-radius: 15px; gap: 8px; }
+    .task-card.is-pinned {
+      border-color: rgba(56, 189, 248, 0.42);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), var(--card) 55%);
+    }
+    .task-top { gap: 8px; align-items: center; }
+    .task-title { font-size: 13.5px; line-height: 1.45; }
+    .task-line2 {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+    }
+    .task-meta-compact {
+      display: flex; align-items: center; gap: 5px; min-width: 0; overflow-x: auto; scrollbar-width: none;
+      font-size: 11px; color: var(--text-2);
+    }
+    .task-meta-compact::-webkit-scrollbar { display: none; }
+    .meta-dot { opacity: 0.4; }
+    .time-pill-mini {
+      display: inline-flex; align-items: center; gap: 3px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--text-2); border-radius: 7px;
+      padding: 2px 6px; font-family: inherit; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .time-pill-mini:hover { border-color: var(--primary); color: var(--primary); }
+    .task-acts-mini { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .icon-btn.xs { width: 28px; height: 28px; border-radius: 8px; }
+    .icon-btn.active-pin { color: var(--primary); background: var(--primary-bg); border-color: rgba(56,189,248,0.35); }
+
+    .toast { display: inline-flex; align-items: center; gap: 10px; pointer-events: auto; }
+    .toast-undo-btn {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 7px; padding: 3px 9px; font-family: inherit; font-size: 11px; font-weight: 800;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .toast-undo-btn:active { transform: scale(0.94); }
+
+    .pick-pipe-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+    .pick-pipe-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; text-align: right; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 11px; cursor: pointer; font-family: inherit; color: var(--text);
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .pick-pipe-item:hover { border-color: var(--primary); background: var(--card-press); }
+    .pick-pipe-title { font-size: 12.5px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .queue-err-txt { font-size: 10px; color: var(--danger); margin-top: 2px; }
+
     /* === v7.0.0 Visual Polish & New Components === */
     .compact-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -1002,6 +1049,8 @@
       chartSm: '<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
       settings: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
       plus: '<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      pin: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
+      skipNext: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/><line x1="6" y1="6" x2="6" y2="18"/></svg>',
       search: '<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
       refresh: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
       sun: '<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
@@ -1085,7 +1134,7 @@
 
     function getTodayJalaliDate() {
       try {
-        const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
         const y = (parts.find(p => p.type === 'year') || {}).value;
         const m = (parts.find(p => p.type === 'month') || {}).value;
         const d = (parts.find(p => p.type === 'day') || {}).value;
@@ -1159,6 +1208,63 @@
       if (next) return cleaned ? (cleaned + ' [آپارات]') : '[آپارات]';
       return cleaned.replace(/(^|\s)(آپارات|اپارات)(\s|$)/g, ' ').replace(/\s{2,}/g, ' ').trim();
     }
+    function isPinnedRow(r) {
+      return Boolean(r && /\[پین\]/i.test(String(r.notes || '')));
+    }
+    function togglePinInNotes(notes, forceVal) {
+      const raw = String(notes || '').trim();
+      const has = /\[پین\]/i.test(raw);
+      const next = (forceVal !== undefined) ? Boolean(forceVal) : !has;
+      const cleaned = raw.replace(/\s*\[پین\]\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      if (next) return cleaned ? (cleaned + ' [پین]') : '[پین]';
+      return cleaned;
+    }
+    function normFormatLabel(fmt) {
+      const s = normText(fmt || '');
+      if (s.includes('ریل')) return 'ریلز';
+      if (s.includes('اسلاید')) return 'اسلایدی';
+      if (s.includes('موشن')) return 'موشن گرافیک';
+      if (s.includes('استوری')) return 'استوری';
+      return String(fmt || '').trim() || 'ریلز';
+    }
+    function addJalaliDays(normStr, deltaDays) {
+      const m = normDate(normStr).match(/^(\d{4})\/(\d{2})\/(\d{2})$/);
+      if (!m) return '';
+      let jy = parseInt(m[1], 10), jm = parseInt(m[2], 10), jd = parseInt(m[3], 10) + (deltaDays || 1);
+      while (jd > (jm <= 6 ? 31 : (jm <= 11 ? 30 : ([1,5,9,13,17,22,26,30].includes(jy % 33) ? 30 : 29)))) {
+        const dim = jm <= 6 ? 31 : (jm <= 11 ? 30 : ([1,5,9,13,17,22,26,30].includes(jy % 33) ? 30 : 29));
+        jd -= dim; jm++;
+        if (jm > 12) { jm = 1; jy++; }
+      }
+      return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+    }
+    function findNextEmptyCalDate(fromNorm) {
+      const statusMap = getDateStatusMap();
+      let cur = addJalaliDays(fromNorm || getTodayJalaliDate(), 1);
+      for (let i = 0; i < 45 && cur; i++) {
+        const st = statusMap[cur];
+        if (!st || !st.items || !st.items.length) return cur;
+        cur = addJalaliDays(cur, 1);
+      }
+      return addJalaliDays(fromNorm || getTodayJalaliDate(), 1);
+    }
+    function ensureLocalMonth(mName, jy) {
+      const mIdx = PERSIAN_MONTHS.indexOf(mName);
+      if (mIdx === -1 || state.months[mName]) return;
+      const yr = Number(jy) || getCurrentJalaliYear();
+      const jm = mIdx + 1, leap = [1,5,9,13,17,22,26,30].includes(yr % 33), numDays = jm <= 6 ? 31 : (jm <= 11 ? 30 : (leap ? 30 : 29));
+      const wdays = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه'], ords = ['اول','دوم','سوم','چهارم','پنجم','ششم'];
+      const rows = []; let rNum = 5, wNum = 0;
+      for (let d = 1; d <= numDays; d++) {
+        const dow = jalaliToGregorianLocal(yr, jm, d).getUTCDay(), wd = wdays[dow];
+        if (d === 1 || dow === 6) { rows.push({ row: rNum++, isWeekHeader: true, weekTitle: `هفته ${ords[wNum] || toFaDigits(wNum+1)} (${wd} ${toFaDigits(d)} ${mName} ${toFaDigits(yr)})` }); wNum++; }
+        rows.push({ row: rNum++, isWeekHeader: false, weekday: wd, publishDate: toFaDigits(`${yr}/${String(jm).padStart(2,'0')}/${String(d).padStart(2,'0')}`), produceDate: '', title: '', format: '', status: '', recordMin: 0, editMin: 0, totalMin: 0, notes: '' });
+      }
+      state.months[mName] = { summary: { published: 0, trial: 0, pending: 0, recordMin: 0, editMin: 0, totalMin: 0 }, rows };
+      if (!state.monthOrder) state.monthOrder = [];
+      if (!state.monthOrder.includes(mName)) state.monthOrder.push(mName);
+    }
+
     function isDeletedOrArchivedRow(r) {
       if (!r) return false;
       const st = normText(r.status || '');
@@ -1338,13 +1444,27 @@
     }
 
     // ==================== TOAST & SYNC ENGINE ====================
-    function showToast(msg, type) {
+    function showToast(msg, type, undoCb) {
       const wrap = document.getElementById('toastWrap');
       const el = document.createElement('div');
       el.className = 'toast ' + (type || '');
-      el.textContent = msg;
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+      if (typeof undoCb === 'function') {
+        const uBtn = document.createElement('button');
+        uBtn.type = 'button';
+        uBtn.className = 'toast-undo-btn';
+        uBtn.textContent = 'واگرد';
+        uBtn.addEventListener('click', () => {
+          el.remove();
+          undoCb();
+        });
+        el.appendChild(uBtn);
+      }
       wrap.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 180); }, 2800);
+      const dur = typeof undoCb === 'function' ? 4000 : 2800;
+      setTimeout(() => { if (!el.isConnected) return; el.style.opacity = '0'; setTimeout(() => el.remove(), 180); }, dur);
     }
 
     function persistLocal() {
@@ -1412,7 +1532,7 @@
         try { json = await doFetchOnce(); }
         catch (firstErr) { json = await doFetchOnce(); }
         if (!json.ok) throw new Error(json.error || 'پاسخ نامعتبر از اسکریپت');
-        lastSyncOk = true; lastSyncError = '';
+        lastSyncOk = true; lastSyncError = ''; lastFetchTs = Date.now();
         if (json.unchanged) { updateSyncBadge(); if (!silent) showToast('داده‌ها بروز هستند.', 'success'); return true; }
         const incoming = (json.data && typeof json.data === 'object') ? json.data : (Array.isArray(json.pipeline) ? json : null);
         if (!incoming || (!Array.isArray(incoming.pipeline) && !incoming.months)) {
@@ -1444,7 +1564,7 @@
       } finally { bar.classList.remove('active'); const qsb = document.getElementById('btnQuickSync'); if (qsb) qsb.classList.remove('spinning'); }
     }
 
-    let isFlushing = false, flushDebounceTid = null, flushRetryTid = null, flushRetryCount = 0;
+    let isFlushing = false, flushDebounceTid = null, flushRetryTid = null, flushRetryCount = 0, lastFetchTs = Date.now();
     const FAST_SKIP_ACTIONS = new Set(['updatePipeline', 'updateCalendarRow', 'deletePipeline', 'deleteCalendarRow']);
 
     function scheduleAutoFlush(delayMs) {
@@ -1452,17 +1572,33 @@
       flushDebounceTid = setTimeout(() => { flushDebounceTid = null; if (syncQueue.length && navigator.onLine) flushSyncQueue(true); }, delayMs);
     }
 
-    async function enqueueAndSync(action, payload, label) {
+    async function enqueueAndSync(action, payload, label, opts) {
+      const prevSnapshot = (opts && opts.undoable) ? JSON.parse(JSON.stringify(state)) : null;
+      const opId = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
       applyOptimisticMutation(action, payload); persistLocal(); renderAll();
-      if (!config.apiUrl) { showToast(label, 'success'); return; }
-      syncQueue.push({ id: Date.now() + Math.random(), action, payload, label, time: new Date().toLocaleTimeString('fa-IR') });
+      if (!config.apiUrl) {
+        if (prevSnapshot) {
+          showToast(label, 'success', () => { state = prevSnapshot; persistLocal(); renderAll(); showToast('تغییر برگردانده شد.', 'warning'); });
+        } else showToast(label, 'success');
+        return;
+      }
+      const qItem = { id: Date.now() + Math.random(), opId, action, payload, label, time: new Date().toLocaleTimeString('fa-IR'), lastError: '' };
+      syncQueue.push(qItem);
       flushRetryCount = 0;
       persistLocal();
-      if (navigator.onLine) {
-        showToast(label, 'success');
-        scheduleAutoFlush(650);
+      if (prevSnapshot) {
+        showToast(label, 'success', () => {
+          const idx = syncQueue.findIndex(x => x.opId === opId);
+          if (idx === -1) { showToast('این تغییر قبلاً در شیت ثبت شده است.', 'warning'); return; }
+          syncQueue.splice(idx, 1);
+          state = prevSnapshot;
+          persistLocal(); renderAll();
+          showToast('تغییر برگردانده شد.', 'warning');
+        });
+        if (navigator.onLine) scheduleAutoFlush(4100);
       } else {
-        showToast('آفلاین؛ در صف ذخیره شد.', 'warning');
+        showToast(label, 'success');
+        if (navigator.onLine) scheduleAutoFlush(450);
       }
     }
 
@@ -1477,7 +1613,7 @@
       const ops = syncQueue.slice();
       const canSkipRefresh = ops.every(o => FAST_SKIP_ACTIONS.has(o.action));
       try {
-        const opsPayload = ops.map(o => ({ action: o.action, payload: o.payload }));
+        const opsPayload = ops.map(o => ({ opId: o.opId || '', action: o.action, payload: o.payload }));
         const opsStr = JSON.stringify(opsPayload);
         const encodedOps = encodeURIComponent(opsStr);
         const sep = config.apiUrl.includes('?') ? '&' : '?';
@@ -1505,14 +1641,32 @@
         clearTimeout(tid);
         const json = await parseApiJson(res);
         if (!json.ok) throw new Error(json.error || 'خطا');
-        syncQueue = syncQueue.slice(ops.length);
-        flushRetryCount = 0; lastSyncOk = true; lastSyncError = '';
+        const batchRes = json.result && Array.isArray(json.result.batchResults) ? json.result.batchResults : null;
+        let failedCount = 0;
+        if (batchRes && batchRes.length === ops.length) {
+          const remaining = [];
+          for (let i = 0; i < ops.length; i++) {
+            const r = batchRes[i];
+            if (r && r.ok === false) {
+              ops[i].lastError = r.error || 'خطا در ثبت این مورد';
+              remaining.push(ops[i]);
+              failedCount++;
+            }
+          }
+          syncQueue = remaining.concat(syncQueue.slice(ops.length));
+        } else {
+          syncQueue = syncQueue.slice(ops.length);
+        }
+        flushRetryCount = 0; lastSyncOk = failedCount === 0; lastSyncError = failedCount ? `${toFaDigits(failedCount)} مورد در صف خطا داد` : '';
+        lastFetchTs = Date.now();
         if (json.hash) config.lastHash = json.hash;
         if (json.data && typeof json.data === 'object' && Array.isArray(json.data.pipeline)) {
           const sm = json.data.months || {};
           state = Object.assign({}, state, json.data, { months: sm, monthOrder: Array.isArray(json.data.monthOrder) ? json.data.monthOrder : Object.keys(sm) });
         }
-        persistLocal(); renderAll(); showToast('در گوگل شیت ثبت شد.', 'success');
+        persistLocal(); renderAll();
+        if (failedCount) showToast(`${toFaDigits(failedCount)} تغییر در صف خطا داد (در تنظیمات > صف ببینید).`, 'warning');
+        else showToast('در گوگل شیت ثبت شد.', 'success');
       } catch (err) {
         lastSyncError = (err && err.message) ? err.message : 'خطای شبکه';
         if (flushRetryCount < 3 && navigator.onLine) {
@@ -1550,9 +1704,9 @@
           if (p.status !== undefined) item.status = p.status;
           if (p.coverReady !== undefined) item.coverReady = Boolean(p.coverReady);
           if (p.addRecordMin !== undefined) item.recordMin = (Number(item.recordMin) || 0) + Number(p.addRecordMin);
-          else if (p.recordMin !== undefined && p.recordMin !== '') item.recordMin = Number(p.recordMin) || 0;
+          else if (p.recordMin !== undefined) item.recordMin = p.recordMin === '' ? 0 : (Number(p.recordMin) || 0);
           if (p.addEditMin !== undefined) item.editMin = (Number(item.editMin) || 0) + Number(p.addEditMin);
-          else if (p.editMin !== undefined && p.editMin !== '') item.editMin = Number(p.editMin) || 0;
+          else if (p.editMin !== undefined) item.editMin = p.editMin === '' ? 0 : (Number(p.editMin) || 0);
           if (p.targetDate !== undefined) item.targetDate = p.targetDate;
           if (p.notes !== undefined) item.notes = p.notes;
         }
@@ -1561,15 +1715,20 @@
       } else if (action === 'scheduleToCalendar') {
         const nd = normDate(p.targetDate);
         const mName = p.monthName || PERSIAN_MONTHS[parseInt((nd.split('/')[1] || '0'), 10) - 1];
+        if (mName && !state.months[mName]) ensureLocalMonth(mName, parseInt((nd.split('/')[0] || '0'), 10) || getCurrentJalaliYear());
         if (mName && state.months[mName]) {
           const rows = state.months[mName].rows;
-          const emptySlot = rows.find(r => !r.isWeekHeader && normDate(r.publishDate) === nd && !r.title);
-          if (emptySlot) {
-            if (p.produceDate) emptySlot.produceDate = p.produceDate;
-            emptySlot.title = p.title; emptySlot.format = p.format || config.defFormat || 'ریل';
-            emptySlot.status = p.status || config.defTransferStatus || 'آماده انتشار';
-            emptySlot.recordMin = Number(p.recordMin) || 0; emptySlot.editMin = Number(p.editMin) || 0;
-            emptySlot.totalMin = emptySlot.recordMin + emptySlot.editMin; emptySlot.notes = p.notes || '';
+          const nTitle = normText(p.title);
+          const targetSlot = (nTitle && rows.find(r => !r.isWeekHeader && normDate(r.publishDate) === nd && normText(r.title) === nTitle))
+            || rows.find(r => !r.isWeekHeader && normDate(r.publishDate) === nd && !r.title);
+          if (targetSlot) {
+            if (p.produceDate) targetSlot.produceDate = p.produceDate;
+            targetSlot.title = p.title; targetSlot.format = p.format || targetSlot.format || config.defFormat || 'ریل';
+            targetSlot.status = p.status || config.defTransferStatus || 'آماده انتشار';
+            if (p.recordMin !== undefined && p.recordMin !== '') targetSlot.recordMin = Number(p.recordMin) || 0;
+            if (p.editMin !== undefined && p.editMin !== '') targetSlot.editMin = Number(p.editMin) || 0;
+            targetSlot.totalMin = (Number(targetSlot.recordMin) || 0) + (Number(targetSlot.editMin) || 0);
+            if (p.notes !== undefined && p.notes !== '') targetSlot.notes = p.notes;
           } else {
             let lastIdx = -1;
             for (let i = 0; i < rows.length; i++) if (!rows[i].isWeekHeader && normDate(rows[i].publishDate) === nd) lastIdx = i;
@@ -1637,9 +1796,9 @@
           o.viralScore = v > 0 ? Math.round((((Number(o.shares)||0)*3 + (Number(o.saves)||0)*2 + (Number(o.comments)||0)) / v) * 10000) / 100 : 0;
         };
         if (existing) {
-          ['views','reach','likes','comments','shares','saves','followers'].forEach(k => { if (p[k] !== undefined && p[k] !== '') existing[k] = Number(p[k]) || 0; });
-          if (p.nonFollowerPct !== undefined && p.nonFollowerPct !== '') existing.nonFollowerPct = Number(p.nonFollowerPct);
-          ['topic','date','format','pillar','ctaType','hook','cta'].forEach(k => { if (p[k] !== undefined && p[k] !== '') existing[k] = p[k]; });
+          ['views','reach','likes','comments','shares','saves','followers'].forEach(k => { if (p[k] !== undefined) existing[k] = p[k] === '' ? 0 : (Number(p[k]) || 0); });
+          if (p.nonFollowerPct !== undefined) existing.nonFollowerPct = p.nonFollowerPct === '' ? null : Number(p.nonFollowerPct);
+          ['topic','date','format','pillar','ctaType','hook','cta'].forEach(k => { if (p[k] !== undefined) existing[k] = p[k]; });
           calc(existing);
         } else {
           const it = { row: state.analytics.length + 3, id: state.analytics.length + 1, weekday: p.weekday || '', date: p.date || '', format: p.format || 'ریلز', topic: p.topic || 'پست جدید', hook: p.hook || '', cta: p.cta || '', pillar: p.pillar || 'نشان دادن فرایند و خروجی عملی', ctaType: p.ctaType || 'کامنت کلمه (هدیه / نقشه راه)', views: Number(p.views)||0, reach: Number(p.reach)||0, likes: Number(p.likes)||0, comments: Number(p.comments)||0, shares: Number(p.shares)||0, saves: Number(p.saves)||0, followers: Number(p.followers)||0, nonFollowerPct: p.nonFollowerPct !== '' && p.nonFollowerPct !== undefined ? Number(p.nonFollowerPct) : null, profileConvPct: null };
@@ -1663,42 +1822,44 @@
 
     // ==================== 1. RENDER PIPELINE (GROUPED + 2-SEC TIME + CLEAR ACTION) ====================
     function renderPipelineCard(c) {
-      const stTag = c.status === 'آماده انتشار' ? 'tag-success' : (c.status === 'در انتظار تدوین' ? 'tag-warning' : 'tag-primary');
+      const stTag = c.status === 'آماده انتشار' ? 'tag-success' : (c.status === 'در انتظار تدوین' ? 'tag-warning' : (c.status === 'منتشر شده' ? 'tag-danger' : 'tag-primary'));
       const stageCfg = {
-        'ایده / سناریو': { next: 'در انتظار ضبط', btnText: 'برو به ضبط', btnCls: 'btn-soft', act: 'moveNext' },
-        'در انتظار ضبط': { next: 'در انتظار تدوین', btnText: 'ضبط شد ← تدوین', btnCls: 'btn-soft', act: 'moveNext' },
-        'در انتظار تدوین': { next: 'آماده انتشار', btnText: 'آماده انتشار', btnCls: 'btn-success-soft', act: 'moveNext' },
-        'آماده انتشار': { next: '', btnText: 'انتقال به تقویم', btnCls: 'btn-primary', act: 'schedule' }
-      }[c.status] || { next: '', btnText: 'انتقال به تقویم', btnCls: 'btn-primary', act: 'schedule' };
+        'ایده / سناریو': { next: 'در انتظار ضبط', btnText: 'ضبط', btnCls: 'btn-soft', act: 'moveNext' },
+        'در انتظار ضبط': { next: 'در انتظار تدوین', btnText: 'تدوین', btnCls: 'btn-soft', act: 'moveNext' },
+        'در انتظار تدوین': { next: 'آماده انتشار', btnText: 'آماده شد', btnCls: 'btn-success-soft', act: 'moveNext' },
+        'آماده انتشار': { next: '', btnText: 'تقویم', btnCls: 'btn-primary', act: 'schedule' }
+      }[c.status] || { next: '', btnText: 'تقویم', btnCls: 'btn-primary', act: 'schedule' };
+      const pinned = isPinnedRow(c);
+      const totMin = (Number(c.recordMin) || 0) + (Number(c.editMin) || 0);
+      const timeField = c.status === 'در انتظار تدوین' ? 'editMin' : 'recordMin';
+      const dateBadge = (() => {
+        if (!c.targetDate) return '';
+        const td = getTodayJalaliDate(), nd = normDate(c.targetDate);
+        const isOpen = c.status !== 'منتشر شده' && c.status !== 'آماده انتشار';
+        if (isOpen && td && /^\d{4}\/\d{2}\/\d{2}$/.test(nd)) {
+          if (nd < td) return `<span class="tag tag-danger" style="font-size:10px; padding:1px 5px;">عقب‌افتاده ${esc(c.targetDate.slice(5))}</span>`;
+          if (nd === td) return `<span class="tag tag-warning" style="font-size:10px; padding:1px 5px;">امروز</span>`;
+        }
+        return `<span style="white-space:nowrap;">${esc(c.targetDate.slice(5))}</span>`;
+      })();
 
       return `
-        <div class="task-card" data-swipe-row="${c.row}" data-swipe-next="${esc(stageCfg.next)}">
+        <div class="task-card ${pinned ? 'is-pinned' : ''}" data-swipe-row="${c.row}" data-swipe-next="${esc(stageCfg.next)}">
           <div class="task-top">
             <div class="task-title" data-act="editPipe" data-row="${c.row}">${esc(c.title)}</div>
-            <button class="tag tag-btn ${stTag}" data-act="quickStatusPipe" data-row="${c.row}" type="button" title="پرش سریع به هر مرحله">${esc(c.status === 'ایده / سناریو' ? 'ایده' : c.status)}</button>
+            <button class="tag tag-btn ${stTag}" data-act="quickStatusPipe" data-row="${c.row}" type="button" title="تغییر سریع مرحله">${esc(c.status === 'ایده / سناریو' ? 'ایده' : c.status)}</button>
           </div>
-          <div class="meta-row">
-            <span class="tag tag-neutral">${esc(c.format)}</span>
-            <button class="time-chip" data-act="quickTime" data-field="recordMin" data-row="${c.row}" type="button">${ICONS.video} ضبط ${toFaDigits(c.recordMin || 0)}د</button>
-            <button class="time-chip" data-act="quickTime" data-field="editMin" data-row="${c.row}" type="button">${ICONS.scissors} تدوین ${toFaDigits(c.editMin || 0)}د</button>
-            ${(() => {
-              if (!c.targetDate) return '';
-              const td = getTodayJalaliDate(), nd = normDate(c.targetDate);
-              const isOpen = c.status !== 'منتشر شده' && c.status !== 'آماده انتشار';
-              let warnTag = '';
-              if (isOpen && td && /^\d{4}\/\d{2}\/\d{2}$/.test(nd)) {
-                if (nd < td) warnTag = '<span class="tag tag-danger">عقب‌افتاده</span>';
-                else if (nd === td) warnTag = '<span class="tag tag-warning">موعد امروز</span>';
-              }
-              return `<span class="tag tag-neutral">${esc(c.targetDate.slice(5))}</span>${warnTag}`;
-            })()}
-          </div>
-          <div class="task-bottom">
-            <div class="card-actions">
-              <button class="icon-btn sm ${c.coverReady ? 'active-ok' : 'ghost'}" data-act="toggleCover" data-row="${c.row}" type="button" title="${c.coverReady ? 'کاور آماده است' : 'کاور آماده نیست'}">${ICONS.image}</button>
-              <button class="icon-btn sm ghost" data-act="editPipe" data-row="${c.row}" type="button" title="ویرایش و جزئیات">${ICONS.edit}</button>
+          <div class="task-line2">
+            <div class="task-meta-compact">
+              <span>${esc(c.format)}</span>
+              <button class="time-pill-mini" data-act="quickTime" data-field="${timeField}" data-row="${c.row}" type="button" title="ثبت سریع زمان ضبط یا تدوین">${totMin ? toFaDigits(totMin) + ' د' : '+ زمان'}</button>
+              ${dateBadge}
             </div>
-            <button class="btn btn-sm ${stageCfg.btnCls}" data-act="${stageCfg.act}" data-row="${c.row}" data-next="${esc(stageCfg.next)}" type="button">${stageCfg.btnText}</button>
+            <div class="task-acts-mini">
+              <button class="icon-btn xs ${pinned ? 'active-pin' : 'ghost'}" data-act="togglePinPipe" data-row="${c.row}" type="button" title="${pinned ? 'برداشتن سنجاق' : 'سنجاق به بالای لیست'}">${ICONS.pin}</button>
+              <button class="icon-btn xs ${c.coverReady ? 'active-ok' : 'ghost'}" data-act="toggleCover" data-row="${c.row}" type="button" title="${c.coverReady ? 'کاور آماده است' : 'کاور آماده نیست'}">${ICONS.image}</button>
+              <button class="btn btn-sm ${stageCfg.btnCls}" style="height:28px; padding:0 10px; font-size:11px;" data-act="${stageCfg.act}" data-row="${c.row}" data-next="${esc(stageCfg.next)}" type="button">${stageCfg.btnText}</button>
+            </div>
           </div>
         </div>
       `;
@@ -1709,7 +1870,7 @@
       const q = normText(document.getElementById('pipelineSearch').value);
       const ready = state.pipeline.filter(x => x.status === 'آماده انتشار').length;
       const wip = state.pipeline.filter(x => x.status === 'در انتظار تدوین' || x.status === 'در انتظار ضبط').length;
-      const active = state.pipeline.filter(x => x.status !== 'منتشر شده').length;
+      const active = state.pipeline.filter(x => !x.transferred).length;
       const mins = state.pipeline.reduce((s, x) => s + (Number(x.recordMin)||0) + (Number(x.editMin)||0), 0);
 
       document.getElementById('pipelineStrip').innerHTML = `
@@ -1736,25 +1897,31 @@
       `).join('');
 
       const list = state.pipeline.filter(item => {
-        if (activeStage === 'all' && item.status === 'منتشر شده') return false;
+        if (activeStage === 'all' && item.transferred) return false;
         if (activeStage !== 'all' && item.status !== activeStage) return false;
         if (q && !normText(item.title + ' ' + item.notes).includes(q)) return false;
         return true;
-      });
+      }).sort((a, b) => Number(isPinnedRow(b)) - Number(isPinnedRow(a)));
 
       const wrap = document.getElementById('pipelineList');
       if (!list.length) { wrap.innerHTML = !config.apiUrl ? '<div class="empty-state">برای نمایش داده‌های شیت، وارد تب تنظیمات شوید و لینک Web App و توکن امنیتی را وارد کنید.</div>' : '<div class="empty-state">محتوایی در این بخش نیست</div>'; return; }
 
       if (activeStage === 'all') {
         const groups = [
+          { key: 'منتشر شده', title: 'منتشرشده (در انتظار انتقال به تقویم)', color: 'var(--danger)' },
           { key: 'آماده انتشار', title: 'آماده انتشار', color: 'var(--success)' },
           { key: 'در انتظار تدوین', title: 'در انتظار تدوین', color: 'var(--warning)' },
           { key: 'در انتظار ضبط', title: 'در انتظار ضبط', color: '#818cf8' },
           { key: 'ایده / سناریو', title: 'ایده و سناریو', color: 'var(--primary)' }
         ];
         let html = '';
+        const pinnedItems = list.filter(isPinnedRow);
+        if (pinnedItems.length) {
+          html += `<div class="group-head" style="cursor:default;"><span class="group-head-left"><span class="g-dot" style="background:var(--primary)"></span><span>سنجاق‌شده (اولویت این هفته)</span></span><span class="group-head-right"><span class="tag tag-primary">${toFaDigits(pinnedItems.length)}</span></span></div>`;
+          html += `<div class="group-cards">${pinnedItems.map(renderPipelineCard).join('')}</div>`;
+        }
         groups.forEach(g => {
-          const items = list.filter(x => x.status === g.key);
+          const items = list.filter(x => !isPinnedRow(x) && x.status === g.key);
           if (!items.length) return;
           const isCol = Boolean(collapsedPipeGroups[g.key]);
           html += `<button class="group-head ${isCol ? 'collapsed' : ''}" data-pipegroup="${esc(g.key)}" type="button">
@@ -1797,10 +1964,10 @@
           const item = state.pipeline.find(x => Number(x.row) === row); if (!item) return;
           if (dx < -64 && nextSt) {
             vibrateTap(14);
-            enqueueAndSync('updatePipeline', { row, status: nextSt }, `منتقل شد به ${nextSt}`);
+            enqueueAndSync('updatePipeline', { row, matchTitle: item.title, status: nextSt }, `منتقل شد به ${nextSt}`, { undoable: true });
           } else if (dx > 64) {
             vibrateTap(12);
-            enqueueAndSync('updatePipeline', { row, coverReady: !item.coverReady }, item.coverReady ? 'کاور برداشته شد' : 'کاور تایید شد');
+            enqueueAndSync('updatePipeline', { row, matchTitle: item.title, coverReady: !item.coverReady }, item.coverReady ? 'کاور برداشته شد' : 'کاور تایید شد', { undoable: true });
           }
         });
       });
@@ -2011,8 +2178,8 @@
                       <span class="agenda-day-name">${esc((r.weekday || '').slice(0, 5))}</span>
                     </div>
                     <div class="agenda-main">
-                      <div class="agenda-title" data-act="editCal" data-month="${esc(activeMonth)}" data-row="${r.row}" style="cursor:pointer; color:${r.title ? 'var(--text)' : 'var(--text-3)'}; font-weight:${r.title ? '600' : '400'}; ${isArch ? 'text-decoration:line-through;' : ''}">
-                        ${esc(r.title || 'روز خالی — برای ثبت بزنید')}
+                      <div class="agenda-title" data-act="${r.title ? 'editCal' : 'fillEmptyCal'}" data-month="${esc(activeMonth)}" data-row="${r.row}" data-date="${esc(r.publishDate)}" style="cursor:pointer; color:${r.title ? 'var(--text)' : 'var(--text-3)'}; font-weight:${r.title ? '600' : '400'}; ${isArch ? 'text-decoration:line-through;' : ''}">
+                        ${esc(r.title || 'روز خالی — انتخاب از پایپ‌لاین یا ثبت جدید')}
                       </div>
                       <div class="agenda-sub">
                         ${isToday ? '<span class="tag tag-primary">امروز</span>' : ''}
@@ -2024,8 +2191,9 @@
                       ${pipeItems.length ? pipeItems.map(pi => `<button class="pipe-target-chip" data-act="editPipe" data-row="${pi.row}" type="button">در پایپ‌لاین: ${esc(pi.title)}</button>`).join('') : ''}
                     </div>
                     <div style="display:flex; gap:2px; align-items:center;">
+                      ${(r.title && !isPubOrTrial) ? `<button class="icon-btn sm ghost" data-act="shiftNextEmptyCal" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="انتقال به اولین روز خالی بعدی">${ICONS.skipNext}</button>` : ''}
                       ${isPubOrTrial ? `<button class="icon-btn sm ghost" data-act="logCalPost" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="${matchedStat ? 'مشاهده و ویرایش آمار این پست' : 'ثبت آمار این پست'}" style="color:${matchedStat ? 'var(--success)' : 'var(--primary)'};">${ICONS.chartSm}</button>` : ''}
-                      <button class="icon-btn sm ghost" data-act="editCal" data-month="${esc(activeMonth)}" data-row="${r.row}" type="button" title="ویرایش">${ICONS.edit}</button>
+                      <button class="icon-btn sm ghost" data-act="${r.title ? 'editCal' : 'fillEmptyCal'}" data-month="${esc(activeMonth)}" data-row="${r.row}" data-date="${esc(r.publishDate)}" type="button" title="${r.title ? 'ویرایش' : 'پر کردن این روز'}">${r.title ? ICONS.edit : ICONS.plus}</button>
                     </div>
                   </div>
                 `;
@@ -2283,29 +2451,44 @@
       }
     }
 
-    // ==================== STOPWATCH ====================
+    // ==================== STOPWATCH (PERSISTENT) ====================
+    function mountStopwatchUI() {
+      if (!timerState) return;
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('timerLabel').textContent = `${timerState.field === 'recordMin' ? 'ضبط' : 'تدوین'}: ${timerState.title}`;
+      const tick = () => {
+        if (!timerState) return;
+        const sec = Math.max(0, Math.floor((Date.now() - timerState.startTs) / 1000));
+        document.getElementById('timerClock').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+      };
+      tick();
+      document.getElementById('timerBanner').classList.add('active');
+      timerInterval = setInterval(tick, 1000);
+    }
     function startStopwatch(row, field) {
       const item = state.pipeline.find(x => Number(x.row) === Number(row)); if (!item) return;
-      if (timerInterval) clearInterval(timerInterval);
       timerState = { row: item.row, title: item.title, field, startTs: Date.now() };
-      document.getElementById('timerLabel').textContent = `${field === 'recordMin' ? 'ضبط' : 'تدوین'}: ${item.title}`;
-      document.getElementById('timerClock').textContent = '00:00';
-      document.getElementById('timerBanner').classList.add('active');
-      timerInterval = setInterval(() => {
-        if (!timerState) return;
-        const sec = Math.floor((Date.now() - timerState.startTs) / 1000);
-        document.getElementById('timerClock').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
-      }, 1000);
+      Store.set('sazak_timer_v8', timerState);
+      mountStopwatchUI();
+    }
+    function restoreStopwatchIfRunning() {
+      const saved = Store.get('sazak_timer_v8', null);
+      if (saved && saved.startTs && saved.title) { timerState = saved; mountStopwatchUI(); }
     }
     function stopAndSaveStopwatch() {
       if (!timerState) return;
       const mins = Math.max(1, Math.round((Date.now() - timerState.startTs) / 60000));
-      const payload = { row: timerState.row };
+      const payload = { row: timerState.row, matchTitle: timerState.title };
       if (timerState.field === 'recordMin') payload.addRecordMin = mins; else payload.addEditMin = mins;
       const lbl = `ثبت ${toFaDigits(mins)} دقیقه ${timerState.field === 'recordMin' ? 'ضبط' : 'تدوین'}`;
-      cancelStopwatch(); enqueueAndSync('updatePipeline', payload, lbl);
+      cancelStopwatch(); enqueueAndSync('updatePipeline', payload, lbl, { undoable: true });
     }
-    function cancelStopwatch() { if (timerInterval) clearInterval(timerInterval); timerInterval = null; timerState = null; document.getElementById('timerBanner').classList.remove('active'); }
+    function cancelStopwatch() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null; timerState = null;
+      Store.set('sazak_timer_v8', null);
+      document.getElementById('timerBanner').classList.remove('active');
+    }
 
     // ==================== BOTTOM SHEET MODALS ====================
     function dateInputHtml(name, value, placeholder, isRequired) {
@@ -2474,9 +2657,72 @@
       document.querySelectorAll('[data-pick-pipe-st]').forEach(btn => {
         btn.addEventListener('click', () => {
           const st = btn.dataset.pickPipeSt; vibrateTap(12); closeModal();
-          enqueueAndSync('updatePipeline', { row: item.row, status: st }, `وضعیت شد: ${st}`);
+          if (st === 'منتشر شده') {
+            publishPipelineItemToCalendar(item, item.row);
+            return;
+          }
+          enqueueAndSync('updatePipeline', { row: item.row, matchTitle: item.title, status: st }, `وضعیت شد: ${st}`, { undoable: true });
         });
       });
+    }
+
+    function openPublishDatePrompt(itemData, pipelineRow) {
+      const todayFa = toFaDigits(getTodayJalaliDate() || '1405/09/19');
+      openModal('تاریخ انتشار در تقویم', `
+        <form id="frmPublishDate" class="form-stack">
+          <div style="font-size:12.5px; color:var(--text-2); line-height:1.7;">
+            برای <strong>«${esc(itemData.title || '')}»</strong> تاریخ انتشار ثبت نشده است. در چه تاریخی منتشر شده (یا منتشر می‌شود) تا در تقویم همان روز ثبت شود؟
+          </div>
+          <div class="field">
+            <label>تاریخ انتشار شمسی *</label>
+            ${dateInputHtml("publishDate", todayFa, "۱۴۰۵/۰۹/۱۹", true)}
+          </div>
+          <div class="form-2col" style="margin-top:4px;">
+            <button class="btn btn-secondary" id="btnCancelPubDate" type="button">انصراف</button>
+            <button class="btn btn-primary" type="submit">ثبت و انتقال به تقویم</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('btnCancelPubDate').addEventListener('click', closeModal);
+      document.getElementById('frmPublishDate').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const picked = (e.target.elements.publishDate && e.target.elements.publishDate.value || '').trim();
+        const nd = normDate(picked);
+        if (!/^\d{4}\/\d{2}\/\d{2}$/.test(nd)) { showToast('لطفاً تاریخ شمسی معتبر انتخاب کنید.', 'warning'); return; }
+        const schedPayload = {
+          title: itemData.title || '',
+          format: itemData.format || config.defFormat || 'ریل',
+          recordMin: itemData.recordMin || '',
+          editMin: itemData.editMin || '',
+          produceDate: itemData.createdDate || '',
+          targetDate: toFaDigits(nd),
+          status: 'منتشر شده',
+          notes: itemData.notes || ''
+        };
+        if (pipelineRow) { schedPayload.pipelineRow = pipelineRow; schedPayload.matchTitle = itemData.title || ''; }
+        enqueueAndSync('scheduleToCalendar', schedPayload, `در تقویم (${toFaDigits(nd)}) با وضعیت منتشر شده ثبت شد`, { undoable: true });
+        closeModal();
+      });
+    }
+
+    function publishPipelineItemToCalendar(itemData, pipelineRow) {
+      const nd = normDate(itemData && itemData.targetDate ? itemData.targetDate : '');
+      if (/^\d{4}\/\d{2}\/\d{2}$/.test(nd)) {
+        const schedPayload = {
+          title: itemData.title || '',
+          format: itemData.format || config.defFormat || 'ریل',
+          recordMin: itemData.recordMin || '',
+          editMin: itemData.editMin || '',
+          produceDate: itemData.createdDate || '',
+          targetDate: toFaDigits(nd),
+          status: 'منتشر شده',
+          notes: itemData.notes || ''
+        };
+        if (pipelineRow) { schedPayload.pipelineRow = pipelineRow; schedPayload.matchTitle = itemData.title || ''; }
+        enqueueAndSync('scheduleToCalendar', schedPayload, `منتشر شد و به تقویم (${toFaDigits(nd)}) منتقل گردید`, { undoable: true });
+      } else {
+        openPublishDatePrompt(itemData, pipelineRow);
+      }
     }
 
     function openQuickStatusCalendar(monthName, rowNum) {
@@ -2531,31 +2777,78 @@
             </div>
           </div>
           <div class="form-2col" style="margin-top:4px;">
-            <button class="btn btn-secondary" id="btnQuickToFull" type="button">فرم کامل</button>
+            <button class="btn btn-soft" id="btnQuickSaveNext" type="button">ثبت و بعدی</button>
             <button class="btn btn-primary" type="submit">ثبت در پایپ‌لاین</button>
           </div>
+          <button class="btn btn-secondary btn-sm" id="btnQuickToFull" type="button" style="width:100%;">باز کردن فرم کامل (زمان، تاریخ، یادداشت)</button>
         </form>
       `);
       const inp = document.getElementById('quickIdeaTitle');
       setTimeout(() => { if (inp) inp.focus(); }, 60);
+      const saveIdea = (keepOpen) => {
+        const t = inp ? inp.value.trim() : '';
+        if (!t) { showToast('عنوان ایده را وارد کنید.', 'warning'); return; }
+        vibrateTap(12);
+        enqueueAndSync('addPipeline', { title: t, format: chosenFmt, status: 'ایده / سناریو', recordMin: '', editMin: '', targetDate: '', notes: '' }, `ثبت شد: «${t}»`);
+        if (keepOpen) {
+          inp.value = '';
+          inp.focus();
+        } else {
+          closeModal();
+          if (activeTab !== 'pipeline') switchTab('pipeline');
+        }
+      };
       document.getElementById('quickFmtRow').addEventListener('click', (e) => {
         const b = e.target.closest('[data-qfmt]'); if (!b) return;
         chosenFmt = b.dataset.qfmt;
         document.querySelectorAll('#quickFmtRow .quick-fmt-btn').forEach(x => x.classList.toggle('active', x === b));
       });
+      document.getElementById('btnQuickSaveNext').addEventListener('click', () => saveIdea(true));
       document.getElementById('btnQuickToFull').addEventListener('click', () => {
         const t = inp ? inp.value.trim() : '';
         openPipelineModal(null, { title: t, format: chosenFmt });
       });
       document.getElementById('frmQuickIdea').addEventListener('submit', (e) => {
         e.preventDefault();
-        const t = inp ? inp.value.trim() : '';
-        if (!t) return;
-        vibrateTap(12);
-        enqueueAndSync('addPipeline', { title: t, format: chosenFmt, status: 'ایده / سناریو', recordMin: '', editMin: '', targetDate: '', notes: '' }, 'ایده در پایپ‌لاین ثبت شد');
-        closeModal();
-        if (activeTab !== 'pipeline') switchTab('pipeline');
+        saveIdea(false);
       });
+    }
+
+    function openFillEmptyDayModal(targetDateFa) {
+      const ready = state.pipeline.filter(x => !x.transferred && x.status === 'آماده انتشار');
+      const others = state.pipeline.filter(x => !x.transferred && x.status !== 'آماده انتشار' && x.status !== 'منتشر شده');
+      const candidates = ready.concat(others);
+      openModal(`انتخاب محتوا برای ${targetDateFa}`, `
+        <div class="form-stack">
+          ${candidates.length ? `
+            <div style="font-size:11.5px; color:var(--text-3);">با یک لمس، محتوای آماده را از پایپ‌لاین مستقیم روی <strong>${esc(targetDateFa)}</strong> بگذارید:</div>
+            <div class="pick-pipe-list" id="pickPipeList">
+              ${candidates.map(c => `
+                <button class="pick-pipe-item" data-pick-pipe-row="${c.row}" type="button">
+                  <span class="pick-pipe-title">${esc(c.title)}</span>
+                  <span class="tag ${c.status === 'آماده انتشار' ? 'tag-success' : 'tag-neutral'}" style="font-size:10px; flex-shrink:0;">${esc(c.status === 'آماده انتشار' ? 'آماده' : c.status)}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : '<div style="font-size:12px; color:var(--text-3); text-align:center; padding:8px 0;">محتوای فعالی در پایپ‌لاین نیست.</div>'}
+          <button class="btn btn-secondary" id="btnFillNewCustom" type="button">ثبت محتوای جدید در این روز</button>
+        </div>
+      `);
+      const listEl = document.getElementById('pickPipeList');
+      if (listEl) listEl.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-pick-pipe-row]'); if (!b) return;
+        const rNum = Number(b.dataset.pickPipeRow);
+        const it = state.pipeline.find(x => Number(x.row) === rNum);
+        if (!it) return;
+        vibrateTap(12); closeModal();
+        enqueueAndSync('scheduleToCalendar', {
+          pipelineRow: it.row, matchTitle: it.title, targetDate: targetDateFa,
+          produceDate: it.createdDate || '', title: it.title, format: it.format || config.defFormat || 'ریل',
+          status: config.defTransferStatus || 'آماده انتشار',
+          recordMin: it.recordMin || '', editMin: it.editMin || '', notes: it.notes || ''
+        }, `«${it.title}» روی ${targetDateFa} ثبت شد`, { undoable: true });
+      });
+      document.getElementById('btnFillNewCustom').addEventListener('click', () => { closeModal(); openScheduleModal(null, targetDateFa); });
     }
 
     function openPipelineModal(item, prefill) {
@@ -2576,21 +2869,44 @@
           <div class="field"><label>تاریخ هدف</label>${dateInputHtml("targetDate", item ? item.targetDate : "", "۱۴۰۵/۰۹/۱۰", false)}</div>
           <div class="field"><label>یادداشت</label><textarea class="textarea" name="notes">${esc(item ? item.notes : '')}</textarea></div>
           <div class="form-2col" style="margin-top:4px;">
-            ${isEdit ? `<button class="btn btn-secondary" id="btnModalDuplicatePipe" type="button">تکثیر برای قسمت بعد</button>` : '<span></span>'}
+            ${isEdit ? `<button class="btn btn-secondary" id="btnModalDuplicatePipe" type="button">تکثیر برای قسمت بعد</button>` : `<button class="btn btn-soft" id="btnModalSaveNextPipe" type="button">ذخیره و بعدی</button>`}
             <button class="btn btn-primary" type="submit">${isEdit ? 'ذخیره تغییرات' : 'افزودن'}</button>
           </div>
           ${isEdit ? `<button class="btn btn-danger btn-sm" id="btnModalDeletePipe" type="button" style="width:100%;">حذف این ردیف</button>` : ''}
         </form>
       `);
-      document.getElementById('frmPipeline').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const payload = Object.fromEntries(new FormData(e.target).entries());
-        if (isEdit) { payload.row = item.row; enqueueAndSync('updatePipeline', payload, 'تغییرات ذخیره شد'); }
-        else enqueueAndSync('addPipeline', payload, 'محتوای جدید اضافه شد');
-        closeModal();
-      });
+      const frmPipe = document.getElementById('frmPipeline');
+      const submitPipe = (keepOpen) => {
+        const payload = Object.fromEntries(new FormData(frmPipe).entries());
+        if (!String(payload.title || '').trim()) { showToast('عنوان محتوا الزامی است.', 'warning'); return; }
+        if (payload.status === 'منتشر شده') {
+          const merged = Object.assign({}, item || {}, payload);
+          closeModal();
+          publishPipelineItemToCalendar(merged, isEdit ? item.row : null);
+          return;
+        }
+        if (isEdit) {
+          payload.row = item.row; payload.matchTitle = item.title;
+          enqueueAndSync('updatePipeline', payload, 'تغییرات ذخیره شد');
+          closeModal();
+        } else {
+          enqueueAndSync('addPipeline', payload, `اضافه شد: «${payload.title}»`);
+          if (keepOpen) {
+            frmPipe.elements.title.value = '';
+            frmPipe.elements.notes.value = '';
+            frmPipe.elements.title.focus();
+          } else closeModal();
+        }
+      };
+      frmPipe.addEventListener('submit', (e) => { e.preventDefault(); submitPipe(false); });
+      const btnNextPipe = document.getElementById('btnModalSaveNextPipe');
+      if (btnNextPipe) btnNextPipe.addEventListener('click', () => submitPipe(true));
       if (isEdit) {
-        document.getElementById('btnModalDeletePipe').addEventListener('click', () => { enqueueAndSync('deletePipeline', { row: item.row }, 'حذف شد'); closeModal(); });
+        document.getElementById('btnModalDeletePipe').addEventListener('click', () => {
+          openConfirmModal('حذف محتوا از پایپ‌لاین', `آیا «${item.title}» از پایپ‌لاین حذف شود؟`, 'حذف کن', () => {
+            vibrateTap(14); enqueueAndSync('deletePipeline', { row: item.row, matchTitle: item.title }, 'حذف شد', { undoable: true });
+          }, true);
+        });
         document.getElementById('btnModalDuplicatePipe').addEventListener('click', () => {
           const nextTitle = buildNextEpisodeTitle(item.title);
           enqueueAndSync('addPipeline', {
@@ -2624,7 +2940,7 @@
       document.getElementById('frmSchedule').addEventListener('submit', (e) => {
         e.preventDefault();
         const payload = Object.fromEntries(new FormData(e.target).entries());
-        if (pipeItem) { payload.pipelineRow = pipeItem.row; if (pipeItem.createdDate) payload.produceDate = pipeItem.createdDate; }
+        if (pipeItem) { payload.pipelineRow = pipeItem.row; payload.matchTitle = pipeItem.title; if (pipeItem.createdDate) payload.produceDate = pipeItem.createdDate; }
         enqueueAndSync('scheduleToCalendar', payload, pipeItem ? 'به تقویم منتقل و از پایپ‌لاین حذف شد' : 'در تقویم زمان‌بندی شد');
         closeModal();
       });
@@ -2673,7 +2989,12 @@
             <div class="field"><label>تدوین (دقیقه)</label><input class="input" name="editMin" type="number" value="${esc(r.editMin || '')}"></div>
           </div>
           <div class="field"><label>توضیحات</label><textarea class="textarea" name="notes">${esc(r.notes)}</textarea></div>
+          ${r.title ? `
           <div class="form-2col">
+            <button class="btn btn-soft btn-sm" id="btnShiftTomorrow" type="button">بنداز فردا</button>
+            <button class="btn btn-soft btn-sm" id="btnShiftNextEmpty" type="button">اولین روز خالی</button>
+          </div>` : ''}
+          <div class="form-2col" style="margin-top:4px;">
             <button class="btn btn-secondary" id="btnAddSameDay" type="button">پست دوم همین روز</button>
             <button class="btn btn-primary" type="submit">ذخیره تغییرات</button>
           </div>
@@ -2682,8 +3003,21 @@
       `);
       document.getElementById('btnAddSameDay').addEventListener('click', () => { closeModal(); openScheduleModal(null, r.publishDate); });
       if (r.title) {
+        const doShift = (destNorm, msgPrefix) => {
+          if (!destNorm) return;
+          vibrateTap(12); closeModal();
+          enqueueAndSync('rescheduleCalendarRow', {
+            oldMonth: monthName, oldRow: rowNum, newDate: toFaDigits(destNorm),
+            title: r.title, format: r.format || config.defFormat || 'ریل', status: r.status || 'آماده انتشار',
+            recordMin: r.recordMin || '', editMin: r.editMin || '', notes: r.notes || '', produceDate: r.produceDate || ''
+          }, `${msgPrefix} (${toFaDigits(destNorm)})`, { undoable: true });
+        };
+        document.getElementById('btnShiftTomorrow').addEventListener('click', () => doShift(addJalaliDays(origNormDate, 1), 'منتقل شد به فردا'));
+        document.getElementById('btnShiftNextEmpty').addEventListener('click', () => doShift(findNextEmptyCalDate(origNormDate), 'منتقل شد به اولین روز خالی'));
         document.getElementById('btnDeleteCalRow').addEventListener('click', () => {
-          vibrateTap(14); enqueueAndSync('deleteCalendarRow', { monthName, row: rowNum }, 'محتوا از تقویم حذف شد'); closeModal();
+          openConfirmModal('حذف محتوا از تقویم', `آیا «${r.title}» از تقویم ${monthName} حذف شود؟`, 'حذف کن', () => {
+            vibrateTap(14); enqueueAndSync('deleteCalendarRow', { monthName, row: rowNum }, 'محتوا از تقویم حذف شد');
+          }, true);
         });
       }
       document.getElementById('frmCalEdit').addEventListener('submit', (e) => {
@@ -2721,17 +3055,20 @@
           </div>
           <div class="form-2col">
             <div class="field"><label>بازدید</label><input class="input" name="views" type="number" required value="${esc(existing ? existing.views : '')}"></div>
+            <div class="field"><label>ریچ (Reach)</label><input class="input" name="reach" type="number" value="${esc(existing && existing.reach ? existing.reach : '')}"></div>
             <div class="field"><label>لایک</label><input class="input" name="likes" type="number" value="${esc(existing ? existing.likes : '')}"></div>
             <div class="field"><label>کامنت</label><input class="input" name="comments" type="number" value="${esc(existing ? existing.comments : '')}"></div>
             <div class="field"><label>ذخیره</label><input class="input" name="saves" type="number" value="${esc(existing ? existing.saves : '')}"></div>
             <div class="field"><label>اشتراک</label><input class="input" name="shares" type="number" value="${esc(existing ? existing.shares : '')}"></div>
             <div class="field"><label>فالوور جدید</label><input class="input" name="followers" type="number" value="${esc(existing ? existing.followers : '')}"></div>
+            <div class="field"><label>اکسپلور / غیرفالوور (٪)</label><input class="input" name="nonFollowerPct" type="number" step="0.1" min="0" max="100" placeholder="مثلاً 65" value="${esc(existing && existing.nonFollowerPct !== null && existing.nonFollowerPct !== undefined ? existing.nonFollowerPct : '')}"></div>
           </div>
           <div class="form-2col">
             <div class="field"><label>زاویه محتوا</label><select class="select" name="pillar">${pillars.map(p=>`<option ${existing&&existing.pillar===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
             <div class="field"><label>نوع CTA</label><select class="select" name="ctaType">${ctas.map(c=>`<option ${existing&&existing.ctaType===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
           </div>
           <div class="field"><label>قلاب (Hook)</label><input class="input" name="hook" value="${esc(existing ? existing.hook : '')}"></div>
+          <div class="field"><label>متن CTA</label><input class="input" name="cta" value="${esc(existing ? (existing.cta || '') : '')}"></div>
           <button class="btn btn-primary" type="submit">${isEdit ? 'ذخیره تغییرات' : 'ثبت آمار'}</button>
         </form>
       `);
@@ -2794,7 +3131,7 @@
       const el = document.getElementById('syncQueueList');
       if (!el) return;
       if (!syncQueue.length) { el.textContent = 'تمام تغییرات همگام هستند.'; return; }
-      el.innerHTML = syncQueue.map((q, idx) => `<div class="mini-row" style="flex-direction:row; justify-content:space-between; align-items:center; gap:8px;"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(q.label)}</span><span style="display:flex; align-items:center; gap:6px; flex-shrink:0;"><span style="color:var(--text-3); font-size:10.5px;">${esc(q.time)}</span><button class="icon-btn sm ghost" data-del-queue="${idx}" type="button" aria-label="حذف از صف">${ICONS.x}</button></span></div>`).join('');
+      el.innerHTML = syncQueue.map((q, idx) => `<div class="mini-row" style="flex-direction:row; justify-content:space-between; align-items:center; gap:8px;"><div style="min-width:0; flex:1;"><div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(q.label)}</div>${q.lastError ? `<div class="queue-err-txt">${esc(q.lastError)}</div>` : ''}</div><span style="display:flex; align-items:center; gap:6px; flex-shrink:0;"><span style="color:var(--text-3); font-size:10.5px;">${esc(q.time)}</span><button class="icon-btn sm ghost" data-del-queue="${idx}" type="button" aria-label="حذف از صف">${ICONS.x}</button></span></div>`).join('');
     }
 
     function renderActiveView(force) {
@@ -2849,7 +3186,7 @@
         const dayBtn = e.target.closest('[data-cal-day]');
         if (dayBtn) { calSelectedDate = dayBtn.dataset.calDay; vibrateTap(6); renderCalendar(); return; }
         const addBtn = e.target.closest('[data-cal-day-add]');
-        if (addBtn) { openScheduleModal(null, addBtn.dataset.calDayAdd); return; }
+        if (addBtn) { openFillEmptyDayModal(toFaDigits(addBtn.dataset.calDayAdd)); return; }
       });
 
       const anSubBarEl = document.getElementById('anSubBar');
@@ -2981,6 +3318,28 @@
         else if (act === 'moveNext' && item) {
           vibrateTap(12);
           enqueueAndSync('updatePipeline', { row, status: actBtn.dataset.next }, `منتقل شد به ${actBtn.dataset.next}`);
+        } else if (act === 'togglePinPipe') {
+          const item = state.pipeline.find(x => Number(x.row) === row);
+          if (item) {
+            vibrateTap(10);
+            const nextPin = !isPinnedRow(item);
+            const nextNotes = togglePinInNotes(item.notes, nextPin);
+            enqueueAndSync('updatePipeline', { row, matchTitle: item.title, notes: nextNotes }, nextPin ? 'سنجاق شد به بالای لیست' : 'سنجاق برداشته شد', { undoable: true });
+          }
+        } else if (act === 'fillEmptyCal') {
+          openFillEmptyDayModal(actBtn.dataset.date || '');
+        } else if (act === 'shiftNextEmptyCal') {
+          const mn = actBtn.dataset.month, m = state.months[mn];
+          const r = m && m.rows.find(x => !x.isWeekHeader && Number(x.row) === row);
+          if (r && r.title) {
+            const destNorm = findNextEmptyCalDate(normDate(r.publishDate));
+            vibrateTap(12);
+            enqueueAndSync('rescheduleCalendarRow', {
+              oldMonth: mn, oldRow: row, newDate: toFaDigits(destNorm),
+              title: r.title, format: r.format || config.defFormat || 'ریل', status: r.status || 'آماده انتشار',
+              recordMin: r.recordMin || '', editMin: r.editMin || '', notes: r.notes || '', produceDate: r.produceDate || ''
+            }, `منتقل شد به اولین روز خالی (${toFaDigits(destNorm)})`, { undoable: true });
+          }
         } else if (act === 'editCal') openCalendarEditModal(actBtn.dataset.month, row);
         else if (act === 'quickStatusCal') openQuickStatusCalendar(actBtn.dataset.month, row);
         else if (act === 'logCalPost') {
@@ -3176,7 +3535,11 @@
         else if (lastSyncError) fetchFromSheet(false, true);
       });
       window.addEventListener('online', () => { flushRetryCount = 0; updateSyncBadge(); if (syncQueue.length) flushSyncQueue(true); });
-      document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine && syncQueue.length && !isFlushing) flushSyncQueue(true); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden || !navigator.onLine) return;
+        if (syncQueue.length && !isFlushing) flushSyncQueue(true);
+        else if (config.apiUrl && config.autoSync !== false && (Date.now() - lastFetchTs > 120000)) fetchFromSheet(true, false);
+      });
       window.addEventListener('offline', updateSyncBadge);
 
       const pwaHint = document.getElementById('pwaStatusHint');
@@ -3202,6 +3565,7 @@
       switchTab(config.startTab);
     }
     renderAll();
+    restoreStopwatchIfRunning();
     if (config.apiUrl && config.autoSync !== false && navigator.onLine) fetchFromSheet(true, false);
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
