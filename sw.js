@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sazak-studio-v8.0.0';
+const CACHE_VERSION = 'sazak-studio-v9.0.0';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './YekanBakh-400.woff2', './YekanBakh-600.woff2', './YekanBakh-800.woff2'];
 const OPTIONAL_ASSETS = ['./icon-192.png', './icon-512.png'];
 
